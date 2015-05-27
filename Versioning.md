@@ -1,0 +1,1 @@
+This package is using [Semantic Versioning](http://semver.org/).
