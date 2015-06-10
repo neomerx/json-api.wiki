@@ -1,2 +1,2 @@
 - [Neomerx](https://github.com/neomerx)
-- [All Contributors](../../contributors)
+- [All Contributors](https://github.com/neomerx/json-api/contributors)

@@ -3,7 +3,7 @@
 Via Composer
 
 ```
-$ composer require neomerx/json-api ~0.4.0
+$ composer require neomerx/json-api ~0.5.0
 ```
 
 ## JSON API Encoder Usage
@@ -33,14 +33,14 @@ For more details please check out the [Schemas section](Schemas)
     /**
      * Create encoder instance.
      *
-     * @param array                  $schemas       Schema providers.
-     * @param JsonEncodeOptions|null $encodeOptions
+     * @param array               $schemas       Schema providers.
+     * @param EncoderOptions|null $encodeOptions
      *
      * @return Encoder
      */
     public static function instance(
         array $schemas,
-        JsonEncodeOptions $encodeOptions = null
+        EncoderOptions $encodeOptions = null
     )
 ```
 
@@ -54,10 +54,8 @@ $encoder = Encoder::instance([
     Comment::class => CommentSchema::class, 
     Post::class    => PostSchema::class,
     Site::class    => SiteSchema::class
-], new JsonEncodeOptions(JSON_PRETTY_PRINT));
+], new EncoderOptions(JSON_PRETTY_PRINT));
 ```
-
-an optional parameter ```JsonEncodeOptions``` is a thin wrapper for [json_encode](http://php.net/manual/en/function.json-encode.php) second parameter [```$options```](http://php.net/manual/en/json.constants.php) and third ```$depth```.
 
 Typically Schema mapping is stored in an external configuration file.
 
@@ -77,6 +75,39 @@ $encoder = Encoder::instance([
 ]);
 ```
 
+### EncoderOptions
+
+```EncoderOptions``` is an auxiliary class that is used for setting such options as
+
+- Json encoding options.
+- Optional prefix that could be applied to [Links](Links) in the document.
+- If [JSON API version information](http://jsonapi.org/format/#document-jsonapi-object) should be added to result documents.
+
+```EncoderOptions``` has a constructor
+
+```php
+/**
+ * @param int         $options
+ * @param string|null $urlPrefix
+ * @param bool        $isShowVersionInfo
+ * @param mixed       $versionMeta
+ * @param int         $depth
+ */
+public function __construct(
+    $options = 0,
+    $urlPrefix = null,
+    $isShowVersionInfo = false,
+    $versionMeta = null,
+    $depth = 512
+);
+```
+
+```$options``` and ```$depth``` are parameters for [json_encode](http://php.net/manual/en/function.json-encode.php). Parameter ```$options``` has predefined values [described in official PHP documentation](http://php.net/manual/en/json.constants.php).
+
+```$urlPrefix``` sets document [Links](Links) prefix. You can convert all relative URLs (e.g. ```/authors```) to full URLs (e.g. ```http://example.com/authors```) with methods such as ```Request::getUri()``` or similar. 
+
+```$isShowVersionInfo``` and ```$versionMeta``` defines if and how [JSON API version information](http://jsonapi.org/format/#document-jsonapi-object) should be shown.
+
 ### Encode
 
 Encoder has a few methods for data conversion
@@ -85,8 +116,8 @@ Encoder has a few methods for data conversion
     /**
      * Encode input as JSON API string.
      *
-     * @param object|array                     $data       Data to encode.
-     * @param LinkInterface[]|null             $links      Optional document
+     * @param object|array|null                $data       Data to encode.
+     * @param array<string,LinkInterface>|null $links      Optional document
      *                                                     links information
      *                                                     (e.g. request URL,
      *                                                      paging).
@@ -98,7 +129,7 @@ Encoder has a few methods for data conversion
      */
     public function encode(
         $data,
-        DocumentLinksInterface $links = null,
+        $links = null,
         $meta = null,
         EncodingParametersInterface $parameters = null
     );
@@ -135,7 +166,7 @@ Encoder has a few methods for data conversion
 
 The ```encode``` method accepts an object or and array of objects and requires Schemas for those objects and their relationships.
 
-```DocumentLinksInterface``` is an optional parameter that could be used to specify JSON API [top-level links section](http://jsonapi.org/format/#document-structure).
+```$links``` is an optional parameter that could be used to specify JSON API [top-level links section](http://jsonapi.org/format/#document-structure).
 
 ```$meta``` is an optional parameter that could be used to specify JSON API [top-level meta section](http://jsonapi.org/format/#document-structure). This parameter could be any type that [json_encode](http://php.net/manual/en/function.json-encode.php) can work with (e.g. string, array, etc).
 
@@ -206,7 +237,7 @@ $encoder  = Encoder::instance([
     Comment::class => CommentSchema::class,
     Post::class    => PostSchema::class,
     Site::class    => SiteSchema::class
-], new JsonEncodeOptions(JSON_PRETTY_PRINT));
+], new EncoderOptions(JSON_PRETTY_PRINT));
 ```
 
 >Note: default include paths defined in ```Schema``` could be overwritten with include paths defined in ```EncodingParametersInterface```. This feature allows users to specify desired include paths in HTTP requests. For additional information see [Parsing API Parameters](Parsing-API-Parameters) section.
@@ -226,7 +257,7 @@ Usage example
 ```php
 $error = new Error(
     'some-id',
-    'some-href',
+    new Link('about-link'),
     'some-status',
     'some-code',
     'some-title',
@@ -244,7 +275,7 @@ Sample result
 {
     "errors":[{
         "id"     : "some-id",
-        "href"   : "some-href",
+        "links"  : {"about" : "about-link"},
         "status" : "some-status",
         "code"   : "some-code",
         "title"  : "some-title",

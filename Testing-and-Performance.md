@@ -14,7 +14,7 @@ $ php sample.php -t
 or with execution time measurement and specified number of iterations
 
 ```
-$ php time sample.php -t=10000
+$ time php sample.php -t=10000
 ```
 
 If your system has debug assertions enabled it is recommended to turn them off. Just to give you an idea that debug assert are not free here is the execution time comparison
@@ -30,4 +30,4 @@ The following command could be used for performance profiling with [blackfire.io
 $ blackfire --slot <slot number here> --samples 1 run php -d assert.active=0 sample.php -t=100
 ```
 
-Are you in a mood to optimize performance? You can start from this [performance baseline profile](https://blackfire.io/profiles/38e488d0-ec9c-4b8b-a8a6-880160a31306/graph).
+Are you in a mood to optimize performance? You can start from this [performance baseline profile](https://blackfire.io/profiles/70fa316f-16ea-4849-902e-4261836f08b3/graph).

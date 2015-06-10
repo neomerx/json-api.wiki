@@ -12,7 +12,7 @@ Sample ```Schema```
 class SiteSchema extends SchemaProvider
 {
     protected $resourceType = 'sites';
-    protected $baseSelfUrl  = 'http://example.com/sites';
+    protected $selfSubUrl   = '/sites/';
 
     public function getId($site)
     {
@@ -39,9 +39,9 @@ class SiteSchema extends SchemaProvider
 ```
 
 A schema typically defines
-- a resource base ```self``` URL in ```$baseSelfUrl```
+- a resource base ```self``` sub-URL in ```$selfSubUrl``` (full URLs will be formed with [EncoderOptions](https://github.com/neomerx/json-api/wiki#encoder-instance))
 - a resource JSON API type in ```$resourceType```
-- a resource id in ```getId``` method
+- a resource identifier in ```getId``` method
 - resource attributes in ```getAttributes``` and relationships in ```getRelationships```
 
 Additionally default [include paths](http://jsonapi.org/format/#fetching-includes) could be set in ```getIncludePaths``` method. By default resources will not be placed to [included section](http://jsonapi.org/format/#document-structure-compound-documents). However you can change this behaviour by defining
@@ -60,26 +60,6 @@ public function getIncludePaths()
 ```getIncludePaths``` uses dot as nested relationships separator.
 
 >Note: default include paths defined in ```Schema``` could be overwritten with include paths defined in ```EncodingParametersInterface```. This feature allows users to specify desired include paths in HTTP requests. For additional information see [Parsing API Parameters](Parsing-API-Parameters) section.
-
-### Dynamic base 'self' URL
-
-A base ```self``` URL could be made dynamic with overriding ```getBaseSelfUrl``` method. For instance it could be used for composing URLs based on server host name or other environment variables.
-  
-```php
-class SiteSchema extends SchemaProvider
-{
-    ...
-
-    protected $baseSelfUrl = '/sites/';
-    
-    protected function getBaseSelfUrl($resource)
-    {
-        return Request::getSchemeAndHttpHost() . $this->baseSelfUrl;
-    }
-    
-    ...
-}
-```
 
 ### Show/Hide 'self' and 'related' URLs in relationships
 
@@ -108,9 +88,31 @@ class SiteSchema extends SchemaProvider
 }
 ```
 
-### Show pagination links in relationships
+An example below shows ```self``` and ```related``` links in ```relationships```
 
-Pagination links could be added to relationships
+```json
+{
+    "data": {
+        "type": "sites",
+        "id": "1",
+        "attributes": { ... },
+        "relationships": {
+            "posts": {
+                "data": { "type": "posts", "id": "321" },
+                "links": {
+                    "self": "http://example.com/sites/1/relationships/posts",
+                    "related": "http://example.com/sites/1/posts"
+                }
+            }
+        }
+        ...
+    }
+}
+```
+
+### Show links in relationships
+
+Links could be added to relationships with ```self::LINKS``` key
 
 ```php
 class SiteSchema extends SchemaProvider
@@ -123,8 +125,8 @@ class SiteSchema extends SchemaProvider
         return [
             ...
             'posts' => [
-                self::DATA       => $site->posts,
-                self::PAGINATION => [
+                self::DATA  => $site->posts,
+                self::LINKS => [
                     Link::FIRST => new Link('/first')
                 ]
             ],
@@ -136,27 +138,132 @@ class SiteSchema extends SchemaProvider
 }
 ```
 
-Apart from ```Link::FIRST``` any keys could be use including the following
-- ```Link::LAST```
-- ```Link::PREV```
-- ```Link::NEXT```
+Links could be defined with absolute URLs (e.g. ```http://example.com/sites/first```) or relative sub URLs (e.g. ```/first```). For more information see [Links](Links).
 
-### Resource meta information
+### Show/Hide 'data'
 
-A ```getMeta``` method should be added to Schema in order to add support for resource meta information.
+According to [specification for relationships](http://jsonapi.org/format/#document-resource-object-relationships) such members as `links`, `meta` or `data` might be hidden however at least one of them must be shown. This package allows you to hide and show each of them individually. Visibility of `data` member could be set with ```self::SHOW_DATA``` which by default set to ```true```.
+
+### Relationship aliases
+
+The specification [says](http://jsonapi.org/format/#fetching-includes)
+
+> A server may choose to expose a deeply nested relationship such as ```comments.author``` as a direct relationship with an alias such as ```comment-authors```. This would allow a client to request ```/articles/1?include=comment-authors``` instead of ```/articles/1?include=comments.author```. By abstracting the nested relationship with an alias, the server can still provide full linkage in compound documents without including potentially unwanted intermediate resources.
+
+Relationship aliases are naturally supported just as other relationships.
+
+If a developer wants the relationships to be loaded conditionally then such support should be added to ```Schema``` with sensible defaults and configured before passing the schema to ```Encoder```. For instance,
 
 ```php
-class PostSchema extends SchemaProvider
+$schemaClosure = function ($factory, $container) {
+    $schema = new CommentSchema($factory, $container, ..., ..., ...);
+    return $schema;
+};
+
+$encoder = Encoder::instance([
+    Author::class  => AuthorSchema::class,
+    Comment::class => $schemaClosure,
+]);
+```
+
+### Meta information
+
+[Meta information](http://jsonapi.org/format/#document-meta) for resources could be added to various places such as resource itself, its relationships objects, individual relationships, etc. The following json document illustrates those places
+
+```json
+{
+    "meta": {"here": "document meta"},
+    "data":{
+        "type":"posts",
+        "id":"1",
+        "attributes":{
+        },
+        "relationships":{
+            "author":{
+                "data":{
+                    "type":"people",
+                    "id":"9",
+                    "meta": {"here": "linkage meta"}
+                },
+                "meta": {"here": "relationship meta"}
+            },
+            "meta": {"here": "relationships meta"}
+        },
+        "meta": {"here": "resource meta"}
+    },
+    "included":[
+        {
+            ...
+        }
+    ]
+}
+```
+
+Document meta could be added with [Encoder encode method](https://github.com/neomerx/json-api/wiki#encode) with accepts ```$meta``` as a parameter.
+
+Linkage meta could be added with overriding ```getLinkageMeta($resource)``` method of a ```Schema```.
+
+Relationship meta could be added within ```getRelationships($resource)``` method of a ```Schema``` with ```self::META``` relationship key.
+
+```php
+class SiteSchema extends SchemaProvider
 {
     ...
-    public function getMeta($post)
+
+    public function getRelationships($site)
     {
-        /** @var Post $post */
+        /** @var Site $site */
         return [
+            ...
+            'posts' => [
+                self::DATA  => $site->posts,
+                self::META => [
+                    'here' => 'relationship meta'
+                ]
+            ],
             ...
         ];
     }
+    
     ...
 }
 ```
 
+Relationships meta could be added with overriding ```getRelationshipsPrimaryMeta($resource)``` (will be used when resource is primary) and ```getRelationshipsInclusionMeta($resource)``` (will be used when resource is included) methods of a ```Schema```.
+
+Resource meta could be added with overriding ```getPrimaryMeta($resource)``` (will be used when resource is primary) and ```getInclusionMeta($resource)``` (will be used when resource is included) methods of a ```Schema```.
+
+A resource is called *primary* when within top-level ```data``` section. Resource is called *included* when within [included resources](http://jsonapi.org/format/#document-compound-documents).
+
+### Additional encode tuning options
+
+```Schema``` provides even more options if you desire to fine tune how resources will be encoded. The following properties could be set
+
+```php
+class SiteSchema extends SchemaProvider
+{
+    ...
+
+    /**
+     * If 'self' should be shown for primary resources.
+     */
+    protected $isShowSelf = true;
+
+    /**
+     * If 'self' should be shown for included resources.
+     */
+    protected $isShowSelfInIncluded = false;
+
+    /**
+     * If attributes should be shown for included resources.
+     */
+    protected $isShowAttributesInIncluded = true;
+
+    /**
+     * If relationship should be shown for included resources.
+     */
+    protected $isShowRelShipsInIncluded = false;
+    
+    ...
+}
+```
