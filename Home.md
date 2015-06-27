@@ -116,7 +116,7 @@ Encoder has a few methods for data conversion
     /**
      * Encode input as JSON API string.
      *
-     * @param object|array|null                $data       Data to encode.
+     * @param object|array|Iterator|null       $data       Data to encode.
      * @param array<string,LinkInterface>|null $links      Optional document
      *                                                     links information
      *                                                     (e.g. request URL,
