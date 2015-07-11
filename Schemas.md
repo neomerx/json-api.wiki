@@ -110,6 +110,24 @@ An example below shows ```self``` and ```related``` links in ```relationships```
 }
 ```
 
+### Change `self` URL format
+
+By default resource's `self` URL is composed as
+
+```php
+$this->selfSubUrl . $this->getId($resource)
+```
+
+This behaviour could be changed with overriding `Schema`'s method `getSelfSubLink`.
+
+```php
+public function getSelfSubLink($resource)
+{
+    // That's default implementation. You can change URL here.
+    return new Link($this->selfSubUrl . $this->getId($resource));
+}
+```
+
 ### Show links in relationships
 
 Links could be added to relationships with ```self::LINKS``` key
