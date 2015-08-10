@@ -108,6 +108,8 @@ public function __construct(
 
 ```$isShowVersionInfo``` and ```$versionMeta``` defines if and how [JSON API version information](http://jsonapi.org/format/#document-jsonapi-object) should be shown.
 
+> Note: $isShowVersionInfo and $versionMeta are deprecated in favour of `withJsonApiVersion($meta)` method of `Encoder` class. 
+
 ### Encode
 
 Encoder has a few methods for data conversion
@@ -117,20 +119,101 @@ Encoder has a few methods for data conversion
      * Encode input as JSON API string.
      *
      * @param object|array|Iterator|null       $data       Data to encode.
-     * @param array<string,LinkInterface>|null $links      Optional document
-     *                                                     links information
-     *                                                     (e.g. request URL,
-     *                                                      paging).
-     * @param array|object|null                $meta       Optional document
-     *                                                     meta information.
      * @param EncodingParametersInterface|null $parameters Encoding params.
+     *
+     * Sample usage
+     *
+     *     $encoder->withLinks([...])->withMeta(...)->encodeData($data);
      *
      * @return string
      */
-    public function encode(
+    public function encodeData(
         $data,
-        $links = null,
+        EncodingParametersInterface $parameters = null
+    );
+
+    /**
+     * Add links that will be encoded with data.
+     * Links must be in array<string,LinkInterface> format.
+     *
+     * @param array $links Links information(e.g. request URL or paging)
+     *
+     * @return EncoderInterface
+     */
+    public function withLinks(array $links);
+
+    /**
+     * Add meta information that will be encoded with data.
+     * If `null` meta will not appear in a document.
+     *
+     * @param mixed|null $meta
+     *
+     * @return EncoderInterface
+     */
+    public function withMeta($meta);
+
+    /**
+     * If called JSON API version information with optional
+     * meta will be added to a document.
+     *
+     * @param mixed|null $meta
+     *
+     * @return EncoderInterface
+     *
+     * @see http://jsonapi.org/format/#document-jsonapi-object
+     */
+    public function withJsonApiVersion($meta = null);
+
+    /**
+     * Add 'self' Link to top-level document's 'links' section
+     * for relationship specified.
+     *
+     * @param object     $resource
+     * @param string     $relationshipName
+     * @param null|mixed $meta
+     * @param bool       $treatAsHref
+     *
+     * @see http://jsonapi.org/format/#fetching-relationships
+     *
+     * @return EncoderInterface
+     */
+    public function withRelationshipSelfLink(
+        $resource,
+        $relationshipName,
         $meta = null,
+        $treatAsHref = false
+    );
+
+    /**
+     * Add 'related' Link to top-level document's 'links' section
+     * for relationship specified.
+     *
+     * @param object     $resource
+     * @param string     $relationshipName
+     * @param null|mixed $meta
+     * @param bool       $treatAsHref
+     *
+     * @see http://jsonapi.org/format/#fetching-relationships
+     *
+     * @return EncoderInterface
+     */
+    public function withRelationshipRelatedLink(
+        $resource,
+        $relationshipName,
+        $meta = null,
+        $treatAsHref = false
+    );
+
+    /**
+     * Encode input as JSON API string with a list of resource identifiers.
+     *
+     * @param object|array|Iterator|null       $data       Data to encode.
+     * @param EncodingParametersInterface|null $parameters Encoding parameters.
+     *
+     * @return string
+     */
+    public function encodeIdentifiers(
+        $data,
         EncodingParametersInterface $parameters = null
     );
 
@@ -141,7 +224,7 @@ Encoder has a few methods for data conversion
      *
      * @return string
      */
-    public function meta($meta);
+    public function encodeMeta($meta);
 
     /**
      * Encode error as JSON API string.
@@ -150,7 +233,7 @@ Encoder has a few methods for data conversion
      *
      * @return string
      */
-    public function error(ErrorInterface $error);
+    public function encodeError(ErrorInterface $error);
 
     /**
      * Encode errors as JSON API string.
@@ -159,10 +242,10 @@ Encoder has a few methods for data conversion
      *
      * @return string
      */
-    public function errors($errors);
+    public function encodeErrors($errors);
 ```
 
-#### Encode method
+#### Encoding
 
 The ```encode``` method accepts an object or and array of objects and requires Schemas for those objects and their relationships.
 
@@ -173,7 +256,9 @@ The ```encode``` method accepts an object or and array of objects and requires S
 Usage example
 
 ```php
-$links = new DocumentLinks(new Link('http://example.com/people/9'));
+$links = [
+    'custom-link' => new Link('http://example.com/custom/link', null, true),
+];
 $meta  = [
     "copyright" => "Copyright 2015 Example Corp.",
     "authors"   => [
@@ -185,7 +270,7 @@ $meta  = [
 
 Encoder::instance([
     Author::class => AuthorSchema::class
-])->encode($author, $links, $meta);
+])->withLinks($links)->withMeta($meta)->encodeData($author);
 ```
 
 Sample result
@@ -201,7 +286,7 @@ Sample result
         ]
     },
     "links" : {
-        "self" : "http://example.com/people/9"
+        "custom-link" : "http://example.com/custom/link"
     },
     "data" : {
         "type" : "people",
@@ -211,7 +296,7 @@ Sample result
             "last_name"  : "Gebhardt"
         },
         "links" : {
-            "self" : "http://example.com/people/9"
+            "self" : "/people/9"
         }
     }
 }
@@ -242,7 +327,7 @@ $encoder  = Encoder::instance([
 
 >Note: default include paths defined in ```Schema``` could be overwritten with include paths defined in ```EncodingParametersInterface```. This feature allows users to specify desired include paths in HTTP requests. For additional information see [Parsing API Parameters](Parsing-API-Parameters) section.
 
-#### Meta method
+#### encodeMeta method
 
 For [certain cases](http://jsonapi.org/format/#crud-updating-responses-200) a response with only meta information should be sent back to clients. This method provides such ability.
 
@@ -266,7 +351,7 @@ $error = new Error(
     ['some'   => 'meta']
 );
 
-Encoder::instance([])->error($error);
+Encoder::instance([])->encodeError($error);
 ```
 
 Sample result
