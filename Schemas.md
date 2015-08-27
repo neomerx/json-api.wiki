@@ -158,6 +158,82 @@ class SiteSchema extends SchemaProvider
 
 Links could be defined with absolute URLs (e.g. ```http://example.com/sites/first```) or relative sub URLs (e.g. ```/first```). For more information see [Links](Links).
 
+### Show links related to resource
+
+By default resource links could be configured with `Schema` parameters `$isShowSelf` and `$isShowSelfInIncluded`.
+
+```php
+class SiteSchema extends SchemaProvider
+{
+    ...
+
+    /**
+     * If 'self' should be shown for primary resources.
+     */
+    protected $isShowSelf = true;
+
+    /**
+     * If 'self' should be shown for included resources.
+     */
+    protected $isShowSelfInIncluded = false;
+
+    ...
+}
+```
+
+Custom links related to resource e.g.
+
+```json
+{
+    "data": 
+    {
+        "type": "someType",
+        "id"  : "123",
+        "attributes": {
+            "name": "some value"
+        },
+        "links": {
+            "custom-link": "..." 
+        }
+    }
+}
+```
+
+could be added with overriding the following `Schema` methods
+
+```php
+class SiteSchema extends SchemaProvider
+{
+    ...
+
+    /**
+     * Get links related to resource.
+     *
+     * @param mixed $resource
+     *
+     * @return array Array key is link name and value is LinkInterface.
+     */
+    public function getResourceLinks($resource)
+    {
+        ...
+    }
+
+    /**
+     * Get links related to resource when it is in 'included' section.
+     *
+     * @param mixed $resource
+     *
+     * @return array Array key is link name and value is LinkInterface.
+     */
+    public function getIncludedResourceLinks($resource);
+    {
+        ...
+    }
+
+    ...
+}
+```
+
 ### Show/Hide 'data'
 
 According to [specification for relationships](http://jsonapi.org/format/#document-resource-object-relationships) such members as `links`, `meta` or `data` might be hidden however at least one of them must be shown. This package allows you to hide and show each of them individually. Visibility of `data` member could be set with ```self::SHOW_DATA``` which by default set to ```true```.
@@ -276,12 +352,9 @@ class SiteSchema extends SchemaProvider
      * If attributes should be shown for included resources.
      */
     protected $isShowAttributesInIncluded = true;
-
-    /**
-     * If relationship should be shown for included resources.
-     */
-    protected $isShowRelShipsInIncluded = false;
     
     ...
 }
 ```
+
+> Note: `$isShowSelf` and `$isShowSelfInIncluded` are deprecated in favour of overriding `getResourceLinks` and `getIncludedResourceLinks` methods.
