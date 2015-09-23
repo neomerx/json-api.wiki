@@ -243,32 +243,6 @@ on ```$this->getParameters()``` invoke.
 
 ```RestrictiveParameterChecker``` is intended to be integrated with application/framework once and used seamlessly. For integration samples see package tests or [framework integrations](Framework-Integration) code.
 
-```php
-    /**
-     * @param ExceptionThrowerInterface $exceptionThrower
-     * @param CodecMatcherInterface     $codecMatcher
-     * @param bool                      $allowUnrecognized
-     * @param array|null                $includePaths
-     * @param array|null                $fieldSetTypes
-     * @param array|null                $sortParameters
-     * @param array|null                $pagingParameters
-     * @param array|null                $filteringParameters
-     * @param bool                      $allowExtSupport If JSON API
-     *                                  extensions support is allowed.
-     */
-    public function __construct(
-        ExceptionThrowerInterface $exceptionThrower,
-        CodecMatcherInterface $codecMatcher,
-        $allowUnrecognized = false,
-        array $includePaths = null,
-        array $fieldSetTypes = null,
-        array $sortParameters = null,
-        array $pagingParameters = null,
-        array $filteringParameters = null,
-        $allowExtSupport = false
-    );
-```
-
 ### Header parsers
 
 As the spec says

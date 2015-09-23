@@ -30,4 +30,4 @@ The following command could be used for performance profiling with [blackfire.io
 $ blackfire --slot <slot number here> --samples 1 run php -d assert.active=0 sample.php -t=100
 ```
 
-Are you in a mood to optimize performance? You can start from this [performance baseline profile](https://blackfire.io/profiles/70fa316f-16ea-4849-902e-4261836f08b3/graph).
+Are you in a mood to optimize performance? You can start from this [performance baseline profile](https://blackfire.io/profiles/282e16f3-9201-4ff5-ab91-ed9a7fe90434/graph).
