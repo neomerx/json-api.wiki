@@ -92,6 +92,14 @@ interface ParametersInterface extends EncodingParametersInterface
      * @return array|null
      */
     public function getUnrecognizedParameters();
+
+    /**
+     * Returns true if inclusion, field set, sorting, paging,
+     * and filtering parameters are empty.
+     *
+     * @return bool
+     */
+    public function isEmpty();
 }
 
 interface HeaderInterface
