@@ -303,7 +303,7 @@ Usage example
 $options  = new EncodingParameters(
     ['posts.author'], // Paths to be included
     [
-        // Attributes and links that should be shown
+        // Attributes and links that should be filtered
         'sites'  => ['name'],
         'people' => ['first_name'],
     ]
