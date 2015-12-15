@@ -1,3 +1,12 @@
+### To 0.6.5 from 0.6.4
+
+Field `$selfSubUrl` in `Schema` has become optional. By default it is constructed as
+```php
+    $this->selfSubUrl = '/' . $this->resourceType . '/';
+```
+
+If you specify `$selfSubUrl` it will be checked that it starts and ends with `/`. Thus for performance reasons it is recommended to not set `$selfSubUrl` (unless it is different from default value).
+
 ### To 0.6.0 from 0.5.X
 
 #### Links, Meta, API Version

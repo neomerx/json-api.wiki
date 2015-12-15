@@ -12,6 +12,8 @@ Sample ```Schema```
 class SiteSchema extends SchemaProvider
 {
     protected $resourceType = 'sites';
+    
+    // OPTIONAL (by default constructed as '/' . $resourceType . '/')
     protected $selfSubUrl   = '/sites/';
 
     public function getId($site)
@@ -39,8 +41,8 @@ class SiteSchema extends SchemaProvider
 ```
 
 A schema typically defines
-- a resource base ```self``` sub-URL in ```$selfSubUrl``` (full URLs will be formed with [EncoderOptions](https://github.com/neomerx/json-api/wiki#encoder-instance))
-- a resource JSON API type in ```$resourceType```
+- a resource JSON API type in `$resourceType`
+- a resource base `self` sub-URL in `$selfSubUrl`. This parameter is *OPTIONAL*. Full URLs will be formed with [EncoderOptions](https://github.com/neomerx/json-api/wiki#encoder-instance)
 - a resource identifier in ```getId``` method
 - resource attributes in ```getAttributes``` and relationships in ```getRelationships```
 
