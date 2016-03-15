@@ -8,7 +8,7 @@ Entry point of the application is `Encoder` which has methods for encoding data,
 It's also should be mentioned that `Parser` uses data schemas to get attributes and relationships from particular input data objects. Schemas extend/inherit `SchemaProvider` class.
 
 Apart from core JSON-API encoding functionality this package has additional classes for
-- Parsing input parameters (field sets, filters, sort, etc) and HTTP headers (a set of classes in `Neomerx\JsonApi\Parameters` namespace).
+- Parsing input parameters (field sets, filters, sort, etc) and HTTP headers (a set of classes in `Neomerx\JsonApi\Http\Parameters` namespace).
 - Auxiliary class `RenderContainer` for storing exception renders that help implement error reporting.
 - `CodecMatcher` matches registered encoders and decoders against input HTTP headers (`Content-Type` and `Accept`)
 

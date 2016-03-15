@@ -1,5 +1,5 @@
 [Home](Home)
-- [Resource Schemas](Schemas)
+- [Schemas](Schemas)
 - [Links](Links)
 - [Parsing API Parameters](Parsing-API-Parameters)
 - [Framework Integration](Framework-Integration)
