@@ -23,7 +23,7 @@ class PostSchema extends SchemaProvider
 {
     ...
 
-    public function getRelationships($post)
+    public function getRelationships($post, $isPrimary, array $includeList)
     {
         return [
             'author' => [
@@ -57,10 +57,10 @@ $encoder = Encoder::instance([
 ### Implementation
 
 ```php
-use \Doctrine\Common\Util\ClassUtils;
-use \Neomerx\JsonApi\Encoder\Encoder;
-use \Neomerx\JsonApi\Schema\Container;
-use \Neomerx\JsonApi\Factories\Factory;
+use Doctrine\Common\Util\ClassUtils;
+use Neomerx\JsonApi\Encoder\Encoder;
+use Neomerx\JsonApi\Schema\Container;
+use Neomerx\JsonApi\Factories\Factory;
 
 class YourContainer extends Container
 {

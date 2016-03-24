@@ -34,7 +34,7 @@ The package provides parser for these parameters that returns `ParametersInterfa
 /** @var \Psr\Http\Message\ServerRequestInterface $request */
 $request    = ...; 
 $factory    = new Factory();
-$parameters = $factory->createParametersParser()->parse($request);
+$parameters = $factory->createQueryParametersParser()->parse($request);
 ```
 
 ### Handling HTTP Accept and Content-Type headers
@@ -56,6 +56,9 @@ And server may choose to support text/html in order to simplify viewing content 
 Clients send their preferences in `Accept` and `Content-Type` headers. In order to parse HTTP headers in accordance with [RFC 7231](https://tools.ietf.org/html/rfc7231) the package provides implementation for `CodecMatcherInterface`. It registers mapping between input/output media types (`Content-Type`/`Accept` headers) and decoder/encoder handlers (`Closures`). Then `CodecMatcher` can find best match for decoder/encoder by media types provided.
 
 ```php
+use Neomerx\JsonApi\Contracts\Http\Headers\MediaTypeInterface;
+use Neomerx\JsonApi\Factories\Factory;
+
 $factory = new Factory();
 
 $matcher = $factory->createCodecMatcher();
@@ -90,6 +93,9 @@ $matcher->registerDecoder($jsonApiTypeUtf8, $decoderClosure);
 Then decoders/encoders could be matched by media types
 
 ```php
+use Neomerx\JsonApi\Http\Headers\AcceptHeader;
+use Neomerx\JsonApi\Http\Headers\Header;
+
 $acceptHeader = AcceptHeader::parse(
     'type1/subtype1;q=1.0, type1/subtype1;ext=ext1;q=0.8, */*;q=0.1'
 );
@@ -112,6 +118,8 @@ $type    = $matcher->getDecoderHeaderMatchedType();
 According to specification servers have some responsibilities to respond with 406 and 415 HTTP codes [in some cases](http://jsonapi.org/format/#content-negotiation-servers). The package provides with implementations for `HeadersCheckerInterface` and `QueryCheckerInterface` which accept `ParametersInterface` and validate it against [negotiation requirements](http://jsonapi.org/format/#content-negotiation-servers) and allowed headers and parameters for include paths, sparse field sets, sorting, pagination and filtering.
 
 ```php
+use Neomerx\JsonApi\Factories\Factory;
+
 $factory = new Factory();
 
 $allowUnrecognised   = true;
@@ -121,8 +129,7 @@ $sortParameters      = ['created-at', 'updated-at'];
 $pagingParameters    = ['first', 'last'];
 $filteringParameters = ['header', 'body', 'created-at', 'updated-at'];
 
-$checker = $factory->createParametersChecker(
-    $matcher,
+$checker = $factory->createQueryChecker(
     $allowUnrecognised,
     $includePaths,
     $fieldSetTypes,
@@ -132,7 +139,7 @@ $checker = $factory->createParametersChecker(
 );
 
 // throws JsonApiException if validtion fails
-$checker->check($parameters);
+$checker->checkQuery($parameters);
 ```
 
 ### HTTP responses
@@ -142,13 +149,12 @@ JSON API has a [variety of possible HTTP responses](http://jsonapi.org/format/#c
 Integration sample
 
 ```php
-$parameters = $this->getRequestParameters();
-$matcher    = $this->getCodecMatcher();
+$matcher = $this->getCodecMatcher();
+$matcher->matchEncoder($this->getHeaderParameters()->getAcceptHeader());
 
-$matcher->matchEncoder($parameters->getAcceptHeader());
-
+// `Responses` should extend `Neomerx\JsonApi\Http\Responses`
 $responses = new Responses(
-    $parameters,
+    $this->getQueryParameters(),
     $matcher->getEncoderRegisteredMatchedType(),
     $this->getSupportedExtensions(),
     $matcher->getEncoder(),

@@ -17,13 +17,13 @@ Links could be added to various parts of JSON API Document e.g. top level, resou
 Class `Link` supports both representations as an URL string and as an object. That's the `Link` constructor declaration
 
 ```php
-    /**
-     * @param string            $subHref
-     * @param array|object|null $meta
-     * @param bool              $treatAsHref If $subHref is a full URL and must 
-     *                                       not be concatenated with other URLs.
-     */
-    public function __construct($subHref, $meta = null, $treatAsHref = false)
+/**
+ * @param string            $subHref
+ * @param array|object|null $meta
+ * @param bool              $treatAsHref If $subHref is a full URL and must 
+ *                                       not be concatenated with other URLs.
+ */
+public function __construct($subHref, $meta = null, $treatAsHref = false)
 ```
 
 If `$meta` is set to anything other than `null` the link will be shown as an object and as string otherwise.
@@ -33,6 +33,8 @@ Typically `$subHref` is specified as a part URL like `/authors/` and will be aut
 However you might want to avoid such behaviour and show URLs without any prefixing. In order to to that you need to set `$treatAsHref` to `true`. For instance if you add the following link array to document top level with URL prefix set to `http://example.com`
 
 ```php
+use Neomerx\JsonApi\Document\Link;
+
 $links = [
     Link::SELF  => new Link('/people/'),
     Link::FIRST => new Link('http://other-domain.com/people?first', null, true),

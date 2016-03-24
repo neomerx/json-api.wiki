@@ -30,23 +30,26 @@ For more details please check out the [Schemas section](Schemas)
 `Encoder` class has a static method `instance`
 
 ```php
-    /**
-     * Create encoder instance.
-     *
-     * @param array               $schemas       Schema providers.
-     * @param EncoderOptions|null $encodeOptions
-     *
-     * @return Encoder
-     */
-    public static function instance(
-        array $schemas,
-        EncoderOptions $encodeOptions = null
-    )
+/**
+ * Create encoder instance.
+ *
+ * @param array               $schemas       Schema providers.
+ * @param EncoderOptions|null $encodeOptions
+ *
+ * @return Encoder
+ */
+public static function instance(
+    array $schemas,
+    EncoderOptions $encodeOptions = null
+)
 ```
 
 which accepts an array of mapping between resource types and resource schemas
 
 ```php
+use Neomerx\JsonApi\Encoder\Encoder;
+use Neomerx\JsonApi\Encoder\EncoderOptions;
+
 $encoder = Encoder::instance([
     // class names as strings
     '\Author'      => '\AuthorSchema',
@@ -64,6 +67,8 @@ It is worth mentioning that the mapping supports advanced usage with `Closure`. 
 Sample usage
 
 ```php
+use Neomerx\JsonApi\Encoder\Encoder;
+
 $schemaClosure = function (
     FactoryInterface $factory,
     ContainerInterface $container
@@ -109,134 +114,134 @@ public function __construct(
 Encoder has a few methods for data conversion
 
 ```php
-    /**
-     * Encode input as JSON API string.
-     *
-     * @param object|array|Iterator|null       $data       Data to encode.
-     * @param EncodingParametersInterface|null $parameters Encoding params.
-     *
-     * Sample usage
-     *
-     *     $encoder->withLinks([...])->withMeta(...)->encodeData($data);
-     *
-     * @return string
-     */
-    public function encodeData(
-        $data,
-        EncodingParametersInterface $parameters = null
-    );
+/**
+ * Encode input as JSON API string.
+ *
+ * @param object|array|Iterator|null       $data       Data to encode.
+ * @param EncodingParametersInterface|null $parameters Encoding params.
+ *
+ * Sample usage
+ *
+ *     $encoder->withLinks([...])->withMeta(...)->encodeData($data);
+ *
+ * @return string
+ */
+public function encodeData(
+    $data,
+    EncodingParametersInterface $parameters = null
+);
 
-    /**
-     * Add links that will be encoded with data.
-     * Links must be in array<string,LinkInterface> format.
-     *
-     * @param array $links Links information(e.g. request URL or paging)
-     *
-     * @return EncoderInterface
-     */
-    public function withLinks(array $links);
+/**
+ * Add links that will be encoded with data.
+ * Links must be in array<string,LinkInterface> format.
+ *
+ * @param array $links Links information(e.g. request URL or paging)
+ *
+ * @return EncoderInterface
+ */
+public function withLinks(array $links);
 
-    /**
-     * Add meta information that will be encoded with data.
-     * If `null` meta will not appear in a document.
-     *
-     * @param mixed|null $meta
-     *
-     * @return EncoderInterface
-     */
-    public function withMeta($meta);
+/**
+ * Add meta information that will be encoded with data.
+ * If `null` meta will not appear in a document.
+ *
+ * @param mixed|null $meta
+ *
+ * @return EncoderInterface
+ */
+public function withMeta($meta);
 
-    /**
-     * If called JSON API version information with optional
-     * meta will be added to a document.
-     *
-     * @param mixed|null $meta
-     *
-     * @return EncoderInterface
-     *
-     * @see http://jsonapi.org/format/#document-jsonapi-object
-     */
-    public function withJsonApiVersion($meta = null);
+/**
+ * If called JSON API version information with optional
+ * meta will be added to a document.
+ *
+ * @param mixed|null $meta
+ *
+ * @return EncoderInterface
+ *
+ * @see http://jsonapi.org/format/#document-jsonapi-object
+ */
+public function withJsonApiVersion($meta = null);
 
-    /**
-     * Add 'self' Link to top-level document's 'links' section
-     * for relationship specified.
-     *
-     * @param object     $resource
-     * @param string     $relationshipName
-     * @param null|mixed $meta
-     * @param bool       $treatAsHref
-     *
-     * @see http://jsonapi.org/format/#fetching-relationships
-     *
-     * @return EncoderInterface
-     */
-    public function withRelationshipSelfLink(
-        $resource,
-        $relationshipName,
-        $meta = null,
-        $treatAsHref = false
-    );
+/**
+ * Add 'self' Link to top-level document's 'links' section
+ * for relationship specified.
+ *
+ * @param object     $resource
+ * @param string     $relationshipName
+ * @param null|mixed $meta
+ * @param bool       $treatAsHref
+ *
+ * @see http://jsonapi.org/format/#fetching-relationships
+ *
+ * @return EncoderInterface
+ */
+public function withRelationshipSelfLink(
+    $resource,
+    $relationshipName,
+    $meta = null,
+    $treatAsHref = false
+);
 
-    /**
-     * Add 'related' Link to top-level document's 'links' section
-     * for relationship specified.
-     *
-     * @param object     $resource
-     * @param string     $relationshipName
-     * @param null|mixed $meta
-     * @param bool       $treatAsHref
-     *
-     * @see http://jsonapi.org/format/#fetching-relationships
-     *
-     * @return EncoderInterface
-     */
-    public function withRelationshipRelatedLink(
-        $resource,
-        $relationshipName,
-        $meta = null,
-        $treatAsHref = false
-    );
+/**
+ * Add 'related' Link to top-level document's 'links' section
+ * for relationship specified.
+ *
+ * @param object     $resource
+ * @param string     $relationshipName
+ * @param null|mixed $meta
+ * @param bool       $treatAsHref
+ *
+ * @see http://jsonapi.org/format/#fetching-relationships
+ *
+ * @return EncoderInterface
+ */
+public function withRelationshipRelatedLink(
+    $resource,
+    $relationshipName,
+    $meta = null,
+    $treatAsHref = false
+);
 
-    /**
-     * Encode input as JSON API string with a list of resource identifiers.
-     *
-     * @param object|array|Iterator|null       $data       Data to encode.
-     * @param EncodingParametersInterface|null $parameters Encoding parameters.
-     *
-     * @return string
-     */
-    public function encodeIdentifiers(
-        $data,
-        EncodingParametersInterface $parameters = null
-    );
+/**
+ * Encode input as JSON API string with a list of resource identifiers.
+ *
+ * @param object|array|Iterator|null       $data       Data to encode.
+ * @param EncodingParametersInterface|null $parameters Encoding parameters.
+ *
+ * @return string
+ */
+public function encodeIdentifiers(
+    $data,
+    EncodingParametersInterface $parameters = null
+);
 
-    /**
-     * Encode input meta as JSON API string.
-     *
-     * @param array|object $meta Meta information.
-     *
-     * @return string
-     */
-    public function encodeMeta($meta);
+/**
+ * Encode input meta as JSON API string.
+ *
+ * @param array|object $meta Meta information.
+ *
+ * @return string
+ */
+public function encodeMeta($meta);
 
-    /**
-     * Encode error as JSON API string.
-     *
-     * @param ErrorInterface $error
-     *
-     * @return string
-     */
-    public function encodeError(ErrorInterface $error);
+/**
+ * Encode error as JSON API string.
+ *
+ * @param ErrorInterface $error
+ *
+ * @return string
+ */
+public function encodeError(ErrorInterface $error);
 
-    /**
-     * Encode errors as JSON API string.
-     *
-     * @param ErrorInterface[]|ErrorCollection $errors
-     *
-     * @return string
-     */
-    public function encodeErrors($errors);
+/**
+ * Encode errors as JSON API string.
+ *
+ * @param ErrorInterface[]|ErrorCollection $errors
+ *
+ * @return string
+ */
+public function encodeErrors($errors);
 ```
 
 #### Encoding
@@ -250,6 +255,9 @@ The `encodeData` method accepts an object or and array of objects and requires S
 Usage example
 
 ```php
+use Neomerx\JsonApi\Document\Link;
+use Neomerx\JsonApi\Encoder\Encoder;
+
 $links = [
     'custom-link' => new Link('http://example.com/custom/link', null, true),
 ];
@@ -303,7 +311,11 @@ Sample result
 Usage example
 
 ```php
-$options  = new EncodingParameters(
+use Neomerx\JsonApi\Encoder\Encoder;
+use Neomerx\JsonApi\Encoder\EncoderOptions;
+use Neomerx\JsonApi\Encoder\Parameters\EncodingParameters;
+
+$params = new EncodingParameters(
     ['posts.author'], // Paths to be included
     [
         // Attributes and links that should be filtered
@@ -311,12 +323,13 @@ $options  = new EncodingParameters(
         'people' => ['first_name'],
     ]
 );
-$encoder  = Encoder::instance([
+$encoder = Encoder::instance([
     Author::class  => AuthorSchema::class,
     Comment::class => CommentSchema::class,
     Post::class    => PostSchema::class,
     Site::class    => SiteSchema::class
 ], new EncoderOptions(JSON_PRETTY_PRINT));
+$encoder->encodeData($data, $params);
 ```
 
 >Note: default include paths defined in `Schema` could be overwritten with include paths defined in `EncodingParametersInterface`. This feature allows users to specify desired include paths in HTTP requests. For additional information see [Parsing API Parameters](Parsing-API-Parameters) section.
@@ -334,6 +347,10 @@ Encoder supports encoding [JSON API Error objects](http://jsonapi.org/format/#er
 Usage example
 
 ```php
+use Neomerx\JsonApi\Document\Error;
+use Neomerx\JsonApi\Document\Link;
+use Neomerx\JsonApi\Encoder\Encoder;
+
 $error = new Error(
     'some-id',
     new Link('about-link'),

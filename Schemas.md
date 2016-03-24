@@ -14,7 +14,7 @@ class SiteSchema extends SchemaProvider
     protected $resourceType = 'sites';
     
     // OPTIONAL (by default constructed as '/' . $resourceType . '/')
-    protected $selfSubUrl   = '/sites/';
+    protected $selfSubUrl   = '/sites';
 
     public function getId($site)
     {
@@ -30,7 +30,7 @@ class SiteSchema extends SchemaProvider
         ];
     }
 
-    public function getRelationships($site, array $includeRelationships)
+    public function getRelationships($site, $isPrimary, array $includeList)
     {
         /** @var Site $site */
         return [
@@ -76,7 +76,7 @@ class SiteSchema extends SchemaProvider
 {
     ...
 
-    public function getRelationships($site)
+    public function getRelationships($site, $isPrimary, array $includeList)
     {
         /** @var Site $site */
         return [
@@ -121,7 +121,7 @@ An example below shows `self` and `related` links in `relationships`
 By default resource's `self` URL is composed as
 
 ```php
-$this->selfSubUrl . $this->getId($resource)
+$this->selfSubUrl . '/' . $this->getId($resource)
 ```
 
 This behaviour could be changed with overriding `Schema`'s method `getSelfSubLink`.
@@ -130,7 +130,7 @@ This behaviour could be changed with overriding `Schema`'s method `getSelfSubLin
 public function getSelfSubLink($resource)
 {
     // That's default implementation. You can change URL here.
-    return new Link($this->selfSubUrl . $this->getId($resource));
+    return $this->createLink($this->getSelfSubUrl($resource));
 }
 ```
 
@@ -139,11 +139,14 @@ public function getSelfSubLink($resource)
 Links could be added to relationships with `self::LINKS` key
 
 ```php
+use Neomerx\JsonApi\Document\Link;
+use Neomerx\JsonApi\Schema\SchemaProvider;
+
 class SiteSchema extends SchemaProvider
 {
     ...
 
-    public function getRelationships($site)
+    public function getRelationships($site, $isPrimary, array $includeList)
     {
         /** @var Site $site */
         return [
@@ -187,6 +190,9 @@ Links (standard or custom) related to resource (sample custom link below)
 could be configured with overriding the following `Schema` methods
 
 ```php
+use Neomerx\JsonApi\Contracts\Document\LinkInterface;
+use Neomerx\JsonApi\Schema\SchemaProvider;
+
 class SiteSchema extends SchemaProvider
 {
     ...
@@ -242,6 +248,8 @@ Relationship aliases are naturally supported just as other relationships.
 If a developer wants the relationships to be loaded conditionally then such support should be added to `Schema` with sensible defaults and configured before passing the schema to `Encoder`. For instance,
 
 ```php
+use Neomerx\JsonApi\Encoder\Encoder;
+
 $schemaClosure = function ($factory, $container) {
     $schema = new CommentSchema($factory, $container, ..., ..., ...);
     return $schema;

@@ -1,3 +1,29 @@
+### To 0.8.0 from 0.7.1
+
+- Method `getRelationships` of `Schema` has changed its signature from `getRelationships($resource, array $includeList = [])` to `getRelationships($resource, $isPrimary, array $includeList)`. New parameter $isPrimary informs if `$resource` will be put into primary data section rather than included. Parameter `$includeList` do not have default value now. For more [see](https://github.com/neomerx/json-api/issues/121).
+- If you declared manual `Link` adding in `getRelationships` of `Schema` and those links had relative paths it should be changed from `'boo' => new Link('some/link')` to `'boo' => new Link($this->getSelfSubUrl($resource) . '/some/link')`. For more [see](https://github.com/neomerx/json-api/issues/119).
+
+Both changes are made for better paging support in relationships.
+
+- Optional field `$selfSubUrl` in `Schema` should now have only starting slash (no ending slash anymore). If not set manually it will be composed as `$this->selfSubUrl = '/' . $this->resourceType;`. For more [see](https://github.com/neomerx/json-api/issues/123).
+
+- `LinkInterface` was moved from `Neomerx\JsonApi\Contracts\Schema` namespace to `Neomerx\JsonApi\Contracts\Document`.
+- `Link` was moved from `Neomerx\JsonApi\Schema` namespace to `Neomerx\JsonApi\Document`.
+- `EncodingParametersInterface` was moved from `Neomerx\JsonApi\Contracts\Http\Parameters` namespace to `Neomerx\JsonApi\Contracts\Encoder`.
+- `EncodingParameters` was moved from `Neomerx\JsonApi\Http\Parameters` namespace to `Neomerx\JsonApi\Encoder`.
+
+These changes were inspired by [this enhancement request](https://github.com/neomerx/json-api/issues/124).
+
+HTTP classes for parsing and checking headers/query parameters are separated for better structure. It's a small part of the project though it was significantly refactored. Some of the highlights below. If you have any questions/difficulties while upgrading please don't hesitate to ask.
+
+Class `EncodingParameters` now contains all parameters that come from HTTP query string (pagination, filters, sorting, etc). Also `EncodingParameters` moved from `\Neomerx\JsonApi\Encoder\EncodingParameters` to `\Neomerx\JsonApi\Encoder\Parameters\EncodingParameters`. That's probably the most frequent change you will have to do in your code.
+
+HTTP headers related methods were moved from `ParametersInterface` to `HeaderParametersInterface` (`\Neomerx\JsonApi\Contracts\Http\Headers\HeaderParametersInterface`).
+
+All HTTP query related methods from `ParametersInterface` were merged to `EncodingParametersInterface`.
+
+[Related issue](https://github.com/neomerx/json-api/issues/125).
+
 ### To 0.7.0 from 0.6.6
 
 - Homegrown HTTP interfaces (e.g. `CurrentRequestInterface`) were replaced with [PSR-7](http://www.php-fig.org/psr/psr-7/) (`\Psr\Http\Message\ServerRequestInterface` particularly). See [#109](https://github.com/neomerx/json-api/issues/109) for details. Small changes on your side will be required if you use HTTP part from this package (`ParameterParser`, `CodecMatcher`, `ParametersChecker` and etc).
