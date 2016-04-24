@@ -362,7 +362,7 @@ $error = new Error(
     ['some'   => 'meta']
 );
 
-Encoder::instance([])->encodeError($error);
+Encoder::instance()->encodeError($error);
 ```
 
 Sample result
