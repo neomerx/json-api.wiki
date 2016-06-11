@@ -235,7 +235,7 @@ By default `self` link is shown for
 
 ### Show/Hide 'data'
 
-According to [specification for relationships](http://jsonapi.org/format/#document-resource-object-relationships) such members as `links`, `meta` or `data` might be hidden however at least one of them must be shown. This package allows you to hide and show each of them individually. Visibility of `data` member could be set with `self::SHOW_DATA` which by default set to `true`.
+According to [specification for relationships](http://jsonapi.org/format/#document-resource-object-relationships) such members as `links`, `meta` or `data` might be hidden however at least one of them must be shown. This package allows you to hide and show each of them individually. Visibility of `data` member could be set with `self::SHOW_DATA` which by default set to `true` if `self::DATA` is provided and `false` otherwise.
 
 ### Relationship aliases
 
