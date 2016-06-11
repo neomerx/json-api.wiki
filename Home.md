@@ -69,11 +69,8 @@ Sample usage
 ```php
 use Neomerx\JsonApi\Encoder\Encoder;
 
-$schemaClosure = function (
-    FactoryInterface $factory,
-    ContainerInterface $container
-) {
-    $schema = new CommentSchema($factory, $container, ..., ..., ...);
+$schemaClosure = function (FactoryInterface $factory) use (...) {
+    $schema = new CommentSchema($factory, ..., ..., ...);
     return $schema;
 };
 
