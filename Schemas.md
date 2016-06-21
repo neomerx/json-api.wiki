@@ -116,6 +116,43 @@ An example below shows `self` and `related` links in `relationships`
 }
 ```
 
+### Data and Meta Closures in Relationships
+
+It is possible to wrap the values returned for the `data` and `meta` members of a relationship in a `Closure`.
+This is useful where calculating the return values would involve expensive operations, e.g. database queries 
+for has-many relationships. For example:
+
+```php
+class SiteSchema extends SchemaProvider
+{
+    ...
+
+    public function getRelationships($site, $isPrimary, array $includeList)
+    {
+        /** @var Site $site */
+        return [
+            ...
+            'posts' => [
+                self::DATA => function () use ($site) {
+					return $site->posts()->all();
+                },
+                self::META => function () use ($site) {
+					return [
+						'total' => $site->posts()->count(),
+					];
+                },
+            ],
+            ...
+        ];
+    }
+    
+    ...
+}
+```
+
+In the above example, the database queries required to retrieve the related `post` objects for the `data`, and the query for the `total` in the `meta`, would only be incurred if the `posts` relationship is definitely being
+included by the encoder.
+
 ### Change `self` URL format
 
 By default resource's `self` URL is composed as
