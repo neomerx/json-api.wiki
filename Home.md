@@ -80,6 +80,8 @@ $encoder = Encoder::instance([
 ]);
 ```
 
+Since version 0.8.11 you can also pass instance of `SchemaProviderInterface` instead of `Schema` class name or `Closure`.
+
 ### EncoderOptions
 
 `EncoderOptions` is an auxiliary class that is used for setting such options as
