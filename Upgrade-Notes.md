@@ -1,4 +1,4 @@
-### To 0.9.0 from 0.8.11
+### To 1.0 from 0.8.11
 
 Added [serialization to arrays](https://github.com/neomerx/json-api/issues/169) which required refactoring `protected` members of class `Encoder`. If you do not inherit `Encoder` class in order change/extend its functionality you will migrate to 0.9.0 without changes in your code.
 
