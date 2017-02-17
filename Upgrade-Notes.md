@@ -1,3 +1,9 @@
+### To 0.9.0 from 0.8.11
+
+Added [serialization to arrays](https://github.com/neomerx/json-api/issues/169) which required refactoring `protected` members of class `Encoder`. If you do not inherit `Encoder` class in order change/extend its functionality you will migrate to 0.9.0 without changes in your code.
+
+If you do inherit `Encoder` class and use protected members such as `$container`, `$encoderOptions` and etc you should use new methods `getContainer()`, `getEncoderOptions()` and etc. Also method `encodeDataInternal()` was renamed to `encodeDataToArray()` and now returns `array` instead of `string`. In order to convert `array` to `json string` method `encodeToJson()` should be used.
+
 ### To 0.8.0 from 0.7.1
 
 - Method `getRelationships` of `Schema` has changed its signature from `getRelationships($resource, array $includeList = [])` to `getRelationships($resource, $isPrimary, array $includeList)`. New parameter $isPrimary informs if `$resource` will be put into primary data section rather than included. Parameter `$includeList` do not have default value now. For more [see](https://github.com/neomerx/json-api/issues/121).
