@@ -1,6 +1,6 @@
 ### To 1.0 from 0.8.11
 
-Added [serialization to arrays](https://github.com/neomerx/json-api/issues/169) which required refactoring `protected` members of class `Encoder`. If you do not inherit `Encoder` class in order change/extend its functionality you will migrate to 0.9.0 without changes in your code.
+Added [serialization to arrays](https://github.com/neomerx/json-api/issues/169) which required refactoring `protected` members of class `Encoder`. If you do not inherit `Encoder` class in order change/extend its functionality you will migrate to 1.0 without changes in your code.
 
 If you do inherit `Encoder` class and use protected members such as `$container`, `$encoderOptions` and etc you should use new methods `getContainer()`, `getEncoderOptions()` and etc. Also method `encodeDataInternal()` was renamed to `encodeDataToArray()` and now returns `array` instead of `string`. In order to convert `array` to `json string` method `encodeToJson()` should be used.
 
