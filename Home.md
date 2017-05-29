@@ -8,7 +8,7 @@ $ composer require neomerx/json-api
 
 ## JSON API Encoder Usage
 
-In order to encode an arbitrary resource object to JSON API format there are 3 main steps
+In order to encode an arbitrary resource object to JSON API format, there are 3 main steps
 - Create a `Schema` for the resource and resources it references.
 - Create an `Encoder` instance.
 - Encode resource(s), links, meta information or error(s).
@@ -18,7 +18,7 @@ In order to encode an arbitrary resource object to JSON API format there are 3 m
 A `Schema` is a class that inherits `SchemaProvider` and provides information on how an arbitrary resource object(s) (class, Model, etc) should be converted to JSON API format. It gives
 - Information about resource attributes.
 - Information about resource relationships to other resources.
-- Resource id, JSON API type and URL.
+- Resource id, JSON API type, and URL.
 - Conversion settings (e.g. if `self` and `related` URLs should be shown, if meta information should be shown, etc).
 - Information what relationships should be placed to [included section](http://jsonapi.org/format/#document-compound-documents) for each resource type independently.
 - Relationship pagination links.
@@ -62,7 +62,7 @@ $encoder = Encoder::instance([
 
 Typically Schema mapping is stored in an external configuration file.
 
-It is worth mentioning that the mapping supports advanced usage with `Closure`. Instead of schema class name you can specify `Closure` which will be invoked on schema creation. This feature could be used for setting up schemas based on configuration settings, environment variables, user input and etc.
+It is worth mentioning that the mapping supports advanced usage with `callables` (e.g. `Closure`). Instead of scheme class name, you can specify `callable` which will be invoked on schema creation. This feature could be used for setting up schemes based on configuration settings, environment variables, user input and etc.
  
 Sample usage
 
@@ -80,14 +80,14 @@ $encoder = Encoder::instance([
 ]);
 ```
 
-Since version 0.8.11 you can also pass instance of `SchemaProviderInterface` instead of `Schema` class name or `Closure`.
+Since version 0.8.11 you can also pass an instance of `SchemaProviderInterface` instead of `Schema` class name or `Closure`.
 
 ### EncoderOptions
 
 `EncoderOptions` is an auxiliary class that is used for setting such options as
 
-- Json encoding options.
-- Optional prefix that could be applied to [Links](Links) in the document.
+- JSON encoding options.
+- An optional prefix that could be applied to [Links](Links) in the document.
 
 `EncoderOptions` has a constructor
 
@@ -303,7 +303,7 @@ Sample result
 }
 ```
 
-> Note: links like `self`, `related`, paging links and others are usually encoded as plain string URLs. However the specification says they could have meta information. If so the second parameter in `Link` class specifies link meta e.g. `new Link('/some-url', ['some' => 'meta'])`. An example of such link could be found in the spec [Links section](http://jsonapi.org/format/#document-links).
+> Note: links like `self`, `related`, paging links and others are usually encoded as plain string URLs. However, the specification says they could have meta information. If so the second parameter in `Link` class specifies link meta e.g. `new Link('/some-url', ['some' => 'meta'])`. An example of such link could be found in the spec [Links section](http://jsonapi.org/format/#document-links).
 
 `EncodingParametersInterface` is an optional parameter that could be used for filtering output. It implements JSON API [Sparse Fieldsets](http://jsonapi.org/format/#fetching-sparse-fieldsets) and [Inclusion of Related Resources](http://jsonapi.org/format/#fetching-includes) features.
 
