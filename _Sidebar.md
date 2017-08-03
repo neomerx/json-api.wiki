@@ -2,7 +2,6 @@
 - [Schemas](Schemas)
 - [Links](Links)
 - [Parsing API Parameters](Parsing-API-Parameters)
-- [Framework Integration](Framework-Integration)
 - [Extending Encoder](Extending-Encoder)
 - [Upgrade Notes](Upgrade-Notes)
 
