@@ -64,3 +64,5 @@ As you can see `Link` has some predefined constants. Here is the full list
 - `ABOUT`
 
 You are not limited to these constants and can use any valid json string values as link keys.
+
+Also you don't have to use `Link` but `LinkInterface` could be used instead if you need custom behaviour such as usage application specific objects within its methods.

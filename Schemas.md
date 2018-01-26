@@ -1,4 +1,4 @@
-A `Schema` is a class that inherits `SchemaProvider` and provides information on how an arbitrary resource object(s) (class, Model, etc) should be converted to JSON API format. It gives
+A `Schema` is a class that inherits `BaseSchema` and provides information on how an arbitrary resource object(s) (class, Model, etc) should be converted to JSON API format. It gives
 - Information about resource attributes.
 - Information about resource relationships to other resources.
 - Resource id, JSON API type and URL.
@@ -9,20 +9,20 @@ A `Schema` is a class that inherits `SchemaProvider` and provides information on
 Sample `Schema`
 
 ```php
-class SiteSchema extends SchemaProvider
+class SiteSchema extends BaseSchema
 {
     protected $resourceType = 'sites';
     
     // OPTIONAL (by default constructed as '/' . $resourceType . '/')
     protected $selfSubUrl   = '/sites';
 
-    public function getId($site)
+    public function getId($site): ?string
     {
         /** @var Site $site */
         return $site->siteId;
     }
 
-    public function getAttributes($site)
+    public function getAttributes($site, array $fieldKeysFilter = null): ?array
     {
         /** @var Site $site */
         return [
@@ -30,7 +30,7 @@ class SiteSchema extends SchemaProvider
         ];
     }
 
-    public function getRelationships($site, $isPrimary, array $includeList)
+    public function getRelationships($site, bool $isPrimary, array $includeList): ?array
     {
         /** @var Site $site */
         return [
@@ -46,12 +46,13 @@ A schema typically defines
 - a resource identifier in `getId` method
 - resource attributes in `getAttributes` and relationships in `getRelationships`
 
+Parameter `$fieldKeysFilter` in method `getAttributes` will indicate if some of the fields will be filtered out on a later stage so you can optimize attributes returned.
 Parameter `$includeRelationships` in method `getRelationships` could be used for data fetch optimization and will contains a list of relationship names which will be included to output result as full resources (attributes and relationships). It could be used for more optimal data requests to database. Which is especially true if [ORM](https://en.wikipedia.org/wiki/Object-relational_mapping) models are used. For example if a model `Comment` contains field `author_id` and `$includeRelationships` do not contain `author` an `Author` instance with any attributes could be returned. It eliminates necessity to make request(s) to database for such cases. Also lightweight models and schemes could be added if usage of full models is undesirable. Such an approach is demonstrated in [this test](https://github.com/neomerx/json-api/tree/develop/tests/Extensions/Issue81).
 
 Additionally default [include paths](http://jsonapi.org/format/#fetching-includes) could be set in `getIncludePaths` method. By default resources will not be placed to [included section](http://jsonapi.org/format/#document-compound-documents). However you can change this behaviour by defining
 
 ```php
-public function getIncludePaths()
+public function getIncludePaths(): array
 {
     return [
         'posts',
@@ -67,16 +68,16 @@ public function getIncludePaths()
 
 >Note: as resources in a relationship might have different types the following logic for include paths applies. If no include paths in `EncodingParameters` are specified then default include paths for those types will be used. If paths in `EncodingParameters` are specified then those paths will be applied to all resources in the relationship. In both cases if a resource do not have a path specified it will be skipped and not cause any errors. 
 
-### Show/Hide 'self' and 'related' URLs in relationships
+### Show/Hide 'self' and 'related' URLs in Relationships
 
 `self` and `related` URLs could be shown/hidden for each relationship individually with `self::SHOW_SELF` and `self::SHOW_RELATED` parameters
 
 ```php
-class SiteSchema extends SchemaProvider
+class SiteSchema extends BaseSchema
 {
     ...
 
-    public function getRelationships($site, $isPrimary, array $includeList)
+    public function getRelationships($site, bool $isPrimary, array $includeList): ?array
     {
         /** @var Site $site */
         return [
@@ -123,11 +124,11 @@ This is useful where calculating the return values would involve expensive opera
 for has-many relationships. For example:
 
 ```php
-class SiteSchema extends SchemaProvider
+class SiteSchema extends BaseSchema
 {
     ...
 
-    public function getRelationships($site, $isPrimary, array $includeList)
+    public function getRelationships($site, bool $isPrimary, array $includeList): ?array
     {
         /** @var Site $site */
         return [
@@ -153,7 +154,7 @@ class SiteSchema extends SchemaProvider
 In the above example, the database queries required to retrieve the related `post` objects for the `data`, and the query for the `total` in the `meta`, would only be incurred if the `posts` relationship is definitely being
 included by the encoder.
 
-### Change `self` URL format
+### Change `self` URL Format
 
 By default resource's `self` URL is composed as
 
@@ -164,26 +165,26 @@ $this->selfSubUrl . '/' . $this->getId($resource)
 This behaviour could be changed with overriding `Schema`'s method `getSelfSubLink`.
 
 ```php
-public function getSelfSubLink($resource)
+public function getSelfSubLink($resource): LinkInterface
 {
     // That's default implementation. You can change URL here.
     return $this->createLink($this->getSelfSubUrl($resource));
 }
 ```
 
-### Show links in relationships
+### Show Links in Relationships
 
 Links could be added to relationships with `self::LINKS` key
 
 ```php
 use Neomerx\JsonApi\Document\Link;
-use Neomerx\JsonApi\Schema\SchemaProvider;
+use Neomerx\JsonApi\Schema\BaseSchema;
 
-class SiteSchema extends SchemaProvider
+class SiteSchema extends BaseSchema
 {
     ...
 
-    public function getRelationships($site, $isPrimary, array $includeList)
+    public function getRelationships($site, bool $isPrimary, array $includeList): ?array
     {
         /** @var Site $site */
         return [
@@ -204,7 +205,7 @@ class SiteSchema extends SchemaProvider
 
 Links could be defined with absolute URLs (e.g. `http://example.com/sites/first`) or relative sub URLs (e.g. `/first`). For more information see [Links](Links).
 
-### Show links related to resource
+### Show Links Related to a Resource
 
 Links (standard or custom) related to resource (sample custom link below)
 
@@ -228,9 +229,9 @@ could be configured with overriding the following `Schema` methods
 
 ```php
 use Neomerx\JsonApi\Contracts\Document\LinkInterface;
-use Neomerx\JsonApi\Schema\SchemaProvider;
+use Neomerx\JsonApi\Schema\BaseSchema;
 
-class SiteSchema extends SchemaProvider
+class SiteSchema extends BaseSchema
 {
     ...
 
@@ -241,7 +242,7 @@ class SiteSchema extends SchemaProvider
      *
      * @return array Array key is link name and value is LinkInterface.
      */
-    public function getResourceLinks($resource)
+    public function getResourceLinks($resource): array
     {
         // This is default implementation
         // Shown for illustration purposes only    
@@ -259,7 +260,7 @@ class SiteSchema extends SchemaProvider
      *
      * @return array Array key is link name and value is LinkInterface.
      */
-    public function getIncludedResourceLinks($resource);
+    public function getIncludedResourceLinks($resource): array;
     {
         ...
     }
@@ -274,7 +275,7 @@ By default `self` link is shown for
 
 According to [specification for relationships](http://jsonapi.org/format/#document-resource-object-relationships) such members as `links`, `meta` or `data` might be hidden however at least one of them must be shown. This package allows you to hide and show each of them individually. Visibility of `data` member could be set with `self::SHOW_DATA` which by default set to `true` if `self::DATA` is provided and `false` otherwise.
 
-### Relationship aliases
+### Relationship Aliases
 
 The specification [says](http://jsonapi.org/format/#fetching-includes)
 
@@ -285,10 +286,11 @@ Relationship aliases are naturally supported just as other relationships.
 If a developer wants the relationships to be loaded conditionally then such support should be added to `Schema` with sensible defaults and configured before passing the schema to `Encoder`. For instance,
 
 ```php
+use Neomerx\JsonApi\Contracts\Schema\SchemaFactoryInterface;
 use Neomerx\JsonApi\Encoder\Encoder;
 
-$schemaClosure = function ($factory, $container) {
-    $schema = new CommentSchema($factory, $container, ..., ..., ...);
+$schemaClosure = function (SchemaFactoryInterface $factory) uses (...) {
+    $schema = new CommentSchema($factory, ..., ..., ...);
     return $schema;
 };
 
@@ -298,7 +300,7 @@ $encoder = Encoder::instance([
 ]);
 ```
 
-### Meta information
+### Meta Information
 
 [Meta information](http://jsonapi.org/format/#document-meta) for resources could be added to various places such as resource itself, its relationships objects, individual relationships, etc. The following json document illustrates those places
 
