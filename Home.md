@@ -247,9 +247,9 @@ public function encodeErrors($errors);
 
 The `encodeData` method accepts an object or and array of objects and requires Schemas for those objects and their relationships.
 
-`$links` is an optional parameter that could be used to specify JSON API [top-level links section](http://jsonapi.org/format/#document-links).
+`$links` is an optional parameter that could be used to specify JSON API [top-level links section](http://jsonapi.org/format/#document-top-level).
 
-`$meta` is an optional parameter that could be used to specify JSON API [top-level meta section](http://jsonapi.org/format/#document-meta). This parameter could be any type that [json_encode](http://php.net/manual/en/function.json-encode.php) can work with (e.g. string, array, etc).
+`$meta` is an optional parameter that could be used to specify JSON API [top-level meta section](http://jsonapi.org/format/#document-top-level). This parameter could be any type that [json_encode](http://php.net/manual/en/function.json-encode.php) can work with (e.g. string, array, etc).
 
 Usage example
 
