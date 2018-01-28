@@ -1,2 +1,3 @@
 - [Neomerx](https://github.com/neomerx)
+- [Christopher Gammie](https://github.com/lindyhopchris)
 - [All Contributors](https://github.com/neomerx/json-api/contributors)

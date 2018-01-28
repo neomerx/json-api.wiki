@@ -3,7 +3,7 @@
 ``` bash
 $ phpunit
 ```
-## Performance test
+## Performance Test
 
 [Sample application](https://github.com/neomerx/json-api/tree/master/sample) includes performance test. It can be run with default parameters
 

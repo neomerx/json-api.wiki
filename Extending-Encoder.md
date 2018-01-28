@@ -5,12 +5,9 @@ Entry point of the application is `Encoder` which has methods for encoding data,
 - `ReplyInterpreter` interprets results from `Parser` and has knowledge about JSON-API document structure. Depending on the found attributes and its depth level it decides where those data should be put (main `data` or `included` sections). It sends commands to `Document` which builds resulting JSON-API document.
 - `Document` is used by `Encoder` directly for such trivial tasks as set top level links and meta.
 
-It's also should be mentioned that `Parser` uses data schemas to get attributes and relationships from particular input data objects. Schemas extend/inherit `SchemaProvider` class.
+It's also should be mentioned that `Parser` uses data schemas to get attributes and relationships from particular input data objects. Schemas extend/inherit `BaseSchema` class.
 
-Apart from core JSON-API encoding functionality this package has additional classes for
-- Parsing input parameters (field sets, filters, sort, etc) and HTTP headers (a set of classes in `Neomerx\JsonApi\Http\Parameters` namespace).
-- Auxiliary class `RenderContainer` for storing exception renders that help implement error reporting.
-- `CodecMatcher` matches registered encoders and decoders against input HTTP headers (`Content-Type` and `Accept`)
+Apart from core JSON-API encoding functionality this package has additional classes for parsing input parameters from HTTP headers and queries (field sets, filters, sort, etc) that reside in `Neomerx\JsonApi\Http\Parameters` namespace.
 
 ## Package Extension
 
@@ -19,11 +16,11 @@ This package is designed to be highly modular. Package parts are connected to ea
 Let's illustrate the approach by example. Suppose your schema returns an object with a subclass of the expected class.
 
 ```php
-class PostSchema extends SchemaProvider
+class PostSchema extends BaseSchema
 {
     ...
 
-    public function getRelationships($post, $isPrimary, array $includeList)
+    public function getRelationships($post, $isPrimary, array $includeList): ?array
     {
         return [
             'author' => [
@@ -48,7 +45,7 @@ $encoder = Encoder::instance([
 ]);
 ```
 
-### Main steps
+### Main Steps
 
 - Inherit `Container` and override required method (`getResourceType` in our case)
 - Inherit `Factory` and override `createContainer` method

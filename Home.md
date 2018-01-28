@@ -15,7 +15,7 @@ In order to encode an arbitrary resource object to JSON API format, there are 3 
 
 ### Schemas
 
-A `Schema` is a class that inherits `SchemaProvider` and provides information on how an arbitrary resource object(s) (class, Model, etc) should be converted to JSON API format. It gives
+A `Schema` is a class that inherits `BaseSchema` and provides information on how an arbitrary resource object(s) (class, Model, etc) should be converted to JSON API format. It gives
 - Information about resource attributes.
 - Information about resource relationships to other resources.
 - Resource id, JSON API type, and URL.
@@ -36,12 +36,12 @@ For more details please check out the [Schemas section](Schemas)
  * @param array               $schemas       Schema providers.
  * @param EncoderOptions|null $encodeOptions
  *
- * @return Encoder
+ * @return EncoderInterface
  */
 public static function instance(
     array $schemas,
     EncoderOptions $encodeOptions = null
-)
+): EncoderInterface
 ```
 
 which accepts an array of mapping between resource types and resource schemas
@@ -80,7 +80,7 @@ $encoder = Encoder::instance([
 ]);
 ```
 
-Since version 0.8.11 you can also pass an instance of `SchemaProviderInterface` instead of `Schema` class name or `Closure`.
+You can also pass an instance of `SchemaInterface` instead of `Schema` class name or `Closure`.
 
 ### EncoderOptions
 
@@ -128,7 +128,7 @@ Encoder has a few methods for data conversion
 public function encodeData(
     $data,
     EncodingParametersInterface $parameters = null
-);
+): string;
 
 /**
  * Add links that will be encoded with data.
@@ -138,7 +138,7 @@ public function encodeData(
  *
  * @return EncoderInterface
  */
-public function withLinks(array $links);
+public function withLinks(array $links): EncoderInterface;
 
 /**
  * Add meta information that will be encoded with data.
@@ -148,7 +148,7 @@ public function withLinks(array $links);
  *
  * @return EncoderInterface
  */
-public function withMeta($meta);
+public function withMeta($meta): EncoderInterface;
 
 /**
  * If called JSON API version information with optional
@@ -160,7 +160,7 @@ public function withMeta($meta);
  *
  * @see http://jsonapi.org/format/#document-jsonapi-object
  */
-public function withJsonApiVersion($meta = null);
+public function withJsonApiVersion($meta = null): EncoderInterface;
 
 /**
  * Add 'self' Link to top-level document's 'links' section
@@ -180,7 +180,7 @@ public function withRelationshipSelfLink(
     $relationshipName,
     $meta = null,
     $treatAsHref = false
-);
+): EncoderInterface;
 
 /**
  * Add 'related' Link to top-level document's 'links' section
@@ -200,7 +200,7 @@ public function withRelationshipRelatedLink(
     $relationshipName,
     $meta = null,
     $treatAsHref = false
-);
+): EncoderInterface;
 
 /**
  * Encode input as JSON API string with a list of resource identifiers.
@@ -213,7 +213,7 @@ public function withRelationshipRelatedLink(
 public function encodeIdentifiers(
     $data,
     EncodingParametersInterface $parameters = null
-);
+): string;
 
 /**
  * Encode input meta as JSON API string.
@@ -222,7 +222,7 @@ public function encodeIdentifiers(
  *
  * @return string
  */
-public function encodeMeta($meta);
+public function encodeMeta($meta): string;
 
 /**
  * Encode error as JSON API string.
@@ -231,7 +231,7 @@ public function encodeMeta($meta);
  *
  * @return string
  */
-public function encodeError(ErrorInterface $error);
+public function encodeError(ErrorInterface $error): string;
 
 /**
  * Encode errors as JSON API string.
@@ -240,7 +240,7 @@ public function encodeError(ErrorInterface $error);
  *
  * @return string
  */
-public function encodeErrors($errors);
+public function encodeErrors($errors): string;
 ```
 
 #### Encoding
@@ -339,7 +339,7 @@ For [certain cases](http://jsonapi.org/format/#crud-updating-responses-200) a re
 
 Input parameter `$meta` could be any type that [json_encode](http://php.net/manual/en/function.json-encode.php) can work with (e.g. string, array, etc).
 
-#### Error methods
+#### Error Methods
 
 Encoder supports encoding [JSON API Error objects](http://jsonapi.org/format/#error-objects).
 

@@ -1,3 +1,43 @@
+### To 2.0 from 1.x
+
+PHP strong types were added to all applicable interface and class methods. Actual methods to be updated depend on your usage however many users will need to change only the following ones
+
+```php
+class YourSchema extends BaseSchema
+{
+    public function getId($resource): ?string
+    {
+        // `: ?string` is added
+
+        ...
+    }
+
+    public function getAttributes($resource, array $fieldKeysFilter = null): ?array
+    {
+        // `array $fieldKeysFilter = null` and `: ?array` are added
+
+        ...
+    }
+
+    public function getRelationships($resource, bool $isPrimary, array $includeRelationships): ?array
+    {
+        // `: ?array` is added
+
+        ...
+    }
+}
+```
+
+`QueryParametersParser` and `RestrictiveQueryChecker` were replaced with `BaseQueryParser` which parses defined by JSON API spec parts (e.g. field sets, includes, sorts) and provides helpful methods to work with not defined parts (e.g. filters, pagination).
+
+Adapter class `Request` for non PSR7 requests has been dropped.
+
+Code related to [JSON API Extensions](http://jsonapi.org/extensions/) has been deprecated and removed from the library.
+
+Extensions and codec matcher were removed from class `Responses` which was renamed to `BaseResponses`.
+
+Header parsers were simplified and changed significantly. Please read related documentation in [parsing API parameters](Parsing-API-Parameters.md) section.
+
 ### To 1.0 from 0.8.11
 
 Added [serialization to arrays](https://github.com/neomerx/json-api/issues/169) which required refactoring `protected` members of class `Encoder`. If you do not inherit `Encoder` class in order change/extend its functionality you will migrate to 1.0 without changes in your code.
@@ -68,7 +108,7 @@ A new parameter `array[] $includeRelationships` was added to method `Schema::get
 The new parameter should be added to existing `Schemas`
 
 ```php
-class CommentSchema extends SchemaProvider
+class CommentSchema extends BaseSchema
 {
     ...
 
