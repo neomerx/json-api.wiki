@@ -36,7 +36,7 @@ Code related to [JSON API Extensions](http://jsonapi.org/extensions/) has been d
 
 Extensions and codec matcher were removed from class `Responses` which was renamed to `BaseResponses`.
 
-Header parsers were simplified and changed significantly. Please read the related documentation in [parsing API parameters](Parsing-API-Parameters.md) section.
+Header parsers were simplified and changed significantly. Please read the related documentation in [parsing API parameters](https://github.com/neomerx/json-api/wiki/Parsing-API-Parameters) section.
 
 ### To 1.0 from 0.8.11
 
