@@ -1,6 +1,6 @@
 ### To 2.0 from 1.x
 
-PHP strong types were added to all applicable interface and class methods. Actual methods to be updated depend on your usage however many users will need to change only the following ones
+PHP strong types were added to all applicable interface and class methods. Actual methods to be updated depending on your usage however many users will need to change only the following ones
 
 ```php
 class YourSchema extends BaseSchema
@@ -28,15 +28,15 @@ class YourSchema extends BaseSchema
 }
 ```
 
-`QueryParametersParser` and `RestrictiveQueryChecker` were replaced with `BaseQueryParser` which parses defined by JSON API spec parts (e.g. field sets, includes, sorts) and provides helpful methods to work with not defined parts (e.g. filters, pagination).
+`QueryParametersParser` and `RestrictiveQueryChecker` were replaced with `BaseQueryParser` which parses defined by JSON API spec parts (e.g. fieldsets, includes, sorts) and provides helpful methods to work with not defined parts (e.g. filters, pagination).
 
-Adapter class `Request` for non PSR7 requests has been dropped.
+Adapter class `Request` for non-PSR7 requests has been dropped.
 
 Code related to [JSON API Extensions](http://jsonapi.org/extensions/) has been deprecated and removed from the library.
 
 Extensions and codec matcher were removed from class `Responses` which was renamed to `BaseResponses`.
 
-Header parsers were simplified and changed significantly. Please read related documentation in [parsing API parameters](Parsing-API-Parameters.md) section.
+Header parsers were simplified and changed significantly. Please read the related documentation in [parsing API parameters](Parsing-API-Parameters.md) section.
 
 ### To 1.0 from 0.8.11
 
@@ -103,7 +103,7 @@ $encoder
 
 #### Schema Relationships
 
-A new parameter `array[] $includeRelationships` was added to method `Schema::getRelationships`. The parameter contains a list of relationship names which will be included to output result as full resources (attributes and relationships). It could be used for more optimal data fetch requests to database. For example if a model `Comment` contains field `author_id` and `$includeRelationships` do not contain `author` an `Author` instance with empty attributes could be returned. It eliminates necessity to make request(s) to database for such cases.
+A new parameter `array[] $includeRelationships` was added to method `Schema::getRelationships`. The parameter contains a list of relationship names which will be included in output result as full resources (attributes and relationships). It could be used for more optimal data fetch requests to a database. For example if a model `Comment` contains field `author_id` and `$includeRelationships` do not contain `author` an `Author` instance with empty attributes could be returned. It eliminates the necessity to make request(s) to a database for such cases.
 
 The new parameter should be added to existing `Schemas`
 
