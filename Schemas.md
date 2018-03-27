@@ -205,6 +205,8 @@ class SiteSchema extends BaseSchema
 
 Links could be defined with absolute URLs (e.g. `http://example.com/sites/first`) or relative sub URLs (e.g. `/first`). For more information see [Links](Links).
 
+Default links (e.g. `related`) can also be overriden here with a customized `Link`.
+
 ### Show Links Related to a Resource
 
 Links (standard or custom) related to resource (sample custom link below)
