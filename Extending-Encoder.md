@@ -58,10 +58,12 @@ use Doctrine\Common\Util\ClassUtils;
 use Neomerx\JsonApi\Encoder\Encoder;
 use Neomerx\JsonApi\Schema\Container;
 use Neomerx\JsonApi\Factories\Factory;
+use Neomerx\JsonApi\Contracts\Factories\FactoryInterface;
+use Neomerx\JsonApi\Contracts\Schema\ContainerInterface;
 
 class YourContainer extends Container
 {
-    protected function getResourceType($resource)
+    protected function getResourceType($resource) : string
     {
         return ClassUtils::getRealClass(get_class($resource));
     }
@@ -69,7 +71,7 @@ class YourContainer extends Container
 
 class YourFactory extends Factory
 {
-    public function createContainer(array $providers = [])
+    public function createContainer(array $providers = []) : ContainerInterface
     {
         return new YourContainer($this, $providers);
     }
@@ -77,7 +79,7 @@ class YourFactory extends Factory
 
 class YourEncoder extends Encoder
 {
-    protected static function getFactory()
+    protected static function createFactory() : FactoryInterface
     {
         return new YourFactory();
     }
