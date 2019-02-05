@@ -39,6 +39,6 @@ As you can see `LinkInterface` has some predefined constants. Here is the full l
 
 You are not limited to these constants and can use any valid json string values as link keys.
 
-Class `LinkWithAliases` has an extra parameter to support JSON API aliases feature in links.
+Class `LinkWithAliases` has an extra parameter to support JSON API aliases feature.
 
 Also you don't have to use `Link` but `LinkInterface` could be used instead if you need custom behaviour such as usage application specific objects within its methods.

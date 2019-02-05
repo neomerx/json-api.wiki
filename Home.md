@@ -15,12 +15,12 @@ In order to encode an arbitrary resource object to JSON API format, there are 3 
 
 ### Schemas
 
-A `Schema` is a class that implements [SchemaInterface](src/Contracts/Schema/SchemaInterface.php) (you can extend [BaseSchema](src/Schema/BaseSchema.php) which has some reasonable defaults) and provides information on how an arbitrary resource object(s) (class, Model, etc) should be converted to JSON API format. It gives
+A `Schema` is a class that implements `SchemaInterface` (`BaseSchema` can be extended as it has some reasonable defaults) and provides information on how an arbitrary resource object(s) (class, Model, etc) should be converted to JSON API format. It gives
 - Information about resource attributes.
 - Information about resource relationships to other resources.
 - Resource id, JSON API type, and URL.
 - Conversion settings (e.g. if `self` and `related` URLs should be shown, if meta information should be shown, etc).
-- Information what relationships should be placed to [included section](http://jsonapi.org/format/#document-compound-documents) for each resource type independently.
+- Relationships information and data that should be placed to [included section](http://jsonapi.org/format/#document-compound-documents).
 - Relationship pagination links.
 
 For more details please check out the [Schemas section](Schemas)
@@ -43,9 +43,6 @@ public static function instance(array $schemas): EncoderInterface
 which accepts an array of mapping between resource types and resource schemas
 
 ```php
-use Neomerx\JsonApi\Encoder\Encoder;
-use Neomerx\JsonApi\Encoder\EncoderOptions;
-
 $encoder = Encoder::instance([
     // class names as strings
     '\Author'      => '\AuthorSchema',
@@ -74,43 +71,43 @@ For more see [Schemas section](Schemas).
 
 ### Encode
 
-Encode provides a few self-explanatory JSON API [methods](src/Contracts/Encoder/EncoderInterface.php)
+Encode provides a few self-explanatory JSON API [methods](https://github.com/neomerx/json-api/blob/master/src/Contracts/Encoder/EncoderInterface.php)
 - `encodeData($data): string` [link](https://jsonapi.org/format/#document-resource-objects)
 - `encodeIdentifiers($data): string` [link](https://jsonapi.org/format/#document-resource-identifier-objects)
 - `encodeError(ErrorInterface $error): string` and `encodeErrors(iterable $errors): string` [link](https://jsonapi.org/format/#errors)
 - encodeMeta($meta): string [link](https://jsonapi.org/format/#document-meta)
 
-Additionally, there are a few [methods](src/Contracts/Encoder/EncoderInterface.php) that set encoding options and add top level links, meta, set prefix to URLs, and etc to resulting JSON API document.
+Additionally, there are a few `EncoderInterface` methods that set encoding options and add top level links, meta, set prefix to URLs, and etc to resulting JSON API document.
 
 ```php
-    $isSubUrl = false;
-    $hasMeta  = false;
-    $links    = [
-        Link::FIRST => new Link($isSubUrl,'http://example.com/sites?first', $hasMeta),
-        Link::LAST  => new Link($isSubUrl,'http://example.com/sites?last', $hasMeta),
-        Link::PREV  => new Link($isSubUrl,'http://example.com/sites?prev', $hasMeta),
-        Link::NEXT  => new Link($isSubUrl,'http://example.com/sites?next', $hasMeta),
-    ];
+$isSubUrl = false;
+$hasMeta  = false;
+$links    = [
+    Link::FIRST => new Link($isSubUrl,'http://example.com/sites?first', $hasMeta),
+    Link::LAST  => new Link($isSubUrl,'http://example.com/sites?last', $hasMeta),
+    Link::PREV  => new Link($isSubUrl,'http://example.com/sites?prev', $hasMeta),
+    Link::NEXT  => new Link($isSubUrl,'http://example.com/sites?next', $hasMeta),
+];
 
-    $result = $encoder
-        ->withEncodeOptions(JSON_PRETTY_PRINT)
-        ->withUrlPrefix('http://example.com')
-        ->withLinks($links)
-        ->withMeta($meta)
-        ->withIncludedPaths([
-            'posts',
-            'posts.author',
-            'posts.comments',
-        ])
-        ->withFieldSets([
-            // Attributes and relationships that should be shown
-            'sites'  => ['name', 'posts'],
-            'posts'  => ['author'],
-            'people' => ['first_name'],
-        ])
-        ->encodeData($site);
+$result = $encoder
+    ->withEncodeOptions(JSON_PRETTY_PRINT)
+    ->withUrlPrefix('http://example.com')
+    ->withLinks($links)
+    ->withMeta($meta)
+    ->withIncludedPaths([
+        'posts',
+        'posts.author',
+        'posts.comments',
+    ])
+    ->withFieldSets([
+        // Attributes and relationships that should be shown
+        'sites'  => ['name', 'posts'],
+        'posts'  => ['author'],
+        'people' => ['first_name'],
+    ])
+    ->encodeData($site);
 ```
-Encode options and depth are parameters for [json_encode](http://php.net/manual/en/function.json-encode.php). Options has predefined values [described in official PHP documentation](http://php.net/manual/en/json.constants.php).
+Encode `options` and `depth` are parameters for [json_encode](http://php.net/manual/en/function.json-encode.php). `Options` has predefined values [described in official PHP documentation](http://php.net/manual/en/json.constants.php).
 
 `$links` is an optional parameter that could be used to specify JSON API [top-level links section](http://jsonapi.org/format/#document-top-level).
 
