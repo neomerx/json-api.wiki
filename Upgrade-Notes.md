@@ -21,6 +21,10 @@ Relationship constants has been renamed
 - relationship key `self::SHOW_SELF` renamed to `self::RELATIONSHIP_LINKS_SELF`
 - relationship key `self::SHOW_RELATED` renamed to `self::RELATIONSHIP_LINKS_RELATED`
 
+`Link` constructor has been changed completely. See [Links section](Links) for more.
+
+`Error` and methods for adding errors to `ErrorCollection` has new parameter `?iterable $typeLinks`. Please make sure you use the new signatures.
+
 ### To 2.0 from 1.x
 
 PHP strong types were added to all applicable interface and class methods. Actual methods to be updated depending on your usage however many users will need to change only the following ones
