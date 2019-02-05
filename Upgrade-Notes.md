@@ -13,8 +13,8 @@ Overall, versions 2 and 3 are very similar, though some of the classes, interfac
 Resource type should be declared with method `getType(): string`.
 
 Signature has been changed for the following methods 
-- `getAttributes` has changed to `getAttributes($author): iterable`
-- `getRelationships` has changed to `getRelationships($author): iterable`
+- `getAttributes` has changed to `getAttributes($resource): iterable`
+- `getRelationships` has changed to `getRelationships($resource): iterable`
 
 Relationship constants has been renamed
 - relationship key `self::DATA` renamed to `self::RELATIONSHIP_DATA`
