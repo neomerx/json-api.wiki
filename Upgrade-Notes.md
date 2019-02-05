@@ -1,3 +1,17 @@
+### To 3.0 from 2.x
+
+replace `use Neomerx\JsonApi\Contracts\Document\DocumentInterface;` with `use Neomerx\JsonApi\Contracts\Schema\DocumentInterface;`
+replace `use Neomerx\JsonApi\Exceptions\ErrorCollection;` with `use Neomerx\JsonApi\Schema\ErrorCollection;`
+replace `use Neomerx\JsonApi\Contracts\Document\ErrorInterface;` with `use Neomerx\JsonApi\Contracts\Schema\ErrorInterface;`
+
+ was replaced with method `getType(): string`
+
+Signature for method `getAttributes` has changed to `getAttributes($author): iterable`
+Signature for method `getRelationships` has changed to `getRelationships($author): iterable`
+Schema relationship key `self::DATA` was replaced with `self::RELATIONSHIP_DATA`
+Schema relationship key `self::SHOW_SELF` was replaced with `self::RELATIONSHIP_LINKS_SELF`
+Schema relationship key `self::SHOW_RELATED` was replaced with `self::RELATIONSHIP_LINKS_RELATED`
+
 ### To 2.0 from 1.x
 
 PHP strong types were added to all applicable interface and class methods. Actual methods to be updated depending on your usage however many users will need to change only the following ones

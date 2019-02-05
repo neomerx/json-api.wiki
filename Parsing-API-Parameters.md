@@ -4,8 +4,6 @@ Additionally to encoding capabilities the library provides a few more helpful cl
 - Parsing HTTP headers from input requests.
 - Preparing HTTP responses.
 
-The library works with [PSR-7](http://www.php-fig.org/psr/psr-7/) HTTP Requests (`\Psr\Http\Message\ServerRequestInterface` in particularly).
-
 ### Query Parameters
 
 Application may use the following parameters in URL
@@ -35,9 +33,10 @@ Sample usage below
 
 ```php
 use Neomerx\JsonApi\Contracts\Http\Headers\AcceptHeaderInterface;
+use Neomerx\JsonApi\Factories\Factory;
 use Neomerx\JsonApi\Http\Headers\AcceptHeader;
 
-$parser = new HeaderParametersParser();
+$parser = new HeaderParametersParser(new Factory());
 
 $acceptValue = 'foo/bar.baz;media=param;q=0.5;ext="ext1,ext2", type/*, */*';
 foreach($parser->parseAcceptHeader($acceptValue) as $acceptMediaType) {

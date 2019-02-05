@@ -1,14 +1,3 @@
-## Package Architecture
-
-Entry point of the application is `Encoder` which has methods for encoding data, meta, errors. `Encoder` is a relatively thin layer that uses the following components
-- `Parser` is a relatively small class but it's a core of the application. Its aim is iterate through all required levels of input data and return found result as a list of attributes. To make things clear it also returns `Stack` which indicates where those attributes were found (e.g. stack (type: sites, id: 1) -(post)-> (type: posts, id: 5) -(author)-> (type: people, id: 3)). When `Parser` finishes parsing objects it also sends a message about it. Thus parser receiver has all required information about input data tree (attributes of each leaf and information when leafs start and finish). As parsing could be constrained by input filters it uses `ParserManager` to decide whether it should parse particular branch of input data tree.
-- `ReplyInterpreter` interprets results from `Parser` and has knowledge about JSON-API document structure. Depending on the found attributes and its depth level it decides where those data should be put (main `data` or `included` sections). It sends commands to `Document` which builds resulting JSON-API document.
-- `Document` is used by `Encoder` directly for such trivial tasks as set top level links and meta.
-
-It's also should be mentioned that `Parser` uses data schemas to get attributes and relationships from particular input data objects. Schemas extend/inherit `BaseSchema` class.
-
-Apart from core JSON-API encoding functionality this package has additional classes for parsing input parameters from HTTP headers and queries (field sets, filters, sort, etc) that reside in `Neomerx\JsonApi\Http\Parameters` namespace.
-
 ## Package Extension
 
 This package is designed to be highly modular. Package parts are connected to each other with `interfaces` so you can easily replace those parts with your implementations.
@@ -20,13 +9,13 @@ class PostSchema extends BaseSchema
 {
     ...
 
-    public function getRelationships($post, $isPrimary, array $includeList): ?array
+    public function getRelationships($post): iterable
     {
         return [
             'author' => [
                 // will not return an Author object but
                 // AuthorProxy which extends Author
-                self::DATA => $post->getAuthor() 
+                self::RELATIONSHIP_DATA => $post->getAuthor() 
             ]
         ];
     }
@@ -48,22 +37,20 @@ $encoder = Encoder::instance([
 ### Main Steps
 
 - Inherit `Container` and override required method (`getResourceType` in our case)
-- Inherit `Factory` and override `createContainer` method
-- Inherit `Encoder` and override `getFactory` and return the new schema factory instance
+- Inherit `Factory` and override `createSchemaContainer` method
+- Inherit `Encoder` and override `createFactory` and return the new schema factory instance
 
 ### Implementation
 
 ```php
 use Doctrine\Common\Util\ClassUtils;
 use Neomerx\JsonApi\Encoder\Encoder;
-use Neomerx\JsonApi\Schema\Container;
+use Neomerx\JsonApi\Schema\SchemaContainer;
 use Neomerx\JsonApi\Factories\Factory;
-use Neomerx\JsonApi\Contracts\Factories\FactoryInterface;
-use Neomerx\JsonApi\Contracts\Schema\ContainerInterface;
 
-class YourContainer extends Container
+class YourContainer extends SchemaContainer
 {
-    protected function getResourceType($resource) : string
+    protected function getResourceType($resource)
     {
         return ClassUtils::getRealClass(get_class($resource));
     }
@@ -71,15 +58,15 @@ class YourContainer extends Container
 
 class YourFactory extends Factory
 {
-    public function createContainer(array $providers = []) : ContainerInterface
+    public function createSchemaContainer(iterable $schemas): SchemaContainerInterface
     {
-        return new YourContainer($this, $providers);
+        return new YourContainer($this, $schemas);
     }
 }
 
 class YourEncoder extends Encoder
 {
-    protected static function createFactory() : FactoryInterface
+    protected static function createFactory(): FactoryInterface
     {
         return new YourFactory();
     }
