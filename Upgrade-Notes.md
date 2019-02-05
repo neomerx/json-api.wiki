@@ -1,16 +1,25 @@
 ### To 3.0 from 2.x
 
-replace `use Neomerx\JsonApi\Contracts\Document\DocumentInterface;` with `use Neomerx\JsonApi\Contracts\Schema\DocumentInterface;`
-replace `use Neomerx\JsonApi\Exceptions\ErrorCollection;` with `use Neomerx\JsonApi\Schema\ErrorCollection;`
-replace `use Neomerx\JsonApi\Contracts\Document\ErrorInterface;` with `use Neomerx\JsonApi\Contracts\Schema\ErrorInterface;`
+Overall, versions 2 and 3 are very similar, though some of the classes, interfaces, constants and methods were renamed. Here is a list of things that should help you to migrate. 
 
- was replaced with method `getType(): string`
+#### Moved interfaces and classes 
 
-Signature for method `getAttributes` has changed to `getAttributes($author): iterable`
-Signature for method `getRelationships` has changed to `getRelationships($author): iterable`
-Schema relationship key `self::DATA` was replaced with `self::RELATIONSHIP_DATA`
-Schema relationship key `self::SHOW_SELF` was replaced with `self::RELATIONSHIP_LINKS_SELF`
-Schema relationship key `self::SHOW_RELATED` was replaced with `self::RELATIONSHIP_LINKS_RELATED`
+- Replace `Neomerx\JsonApi\Contracts\Document\DocumentInterface;` with `Neomerx\JsonApi\Contracts\Schema\DocumentInterface;`
+- Replace `Neomerx\JsonApi\Contracts\Document\ErrorInterface;` with `Neomerx\JsonApi\Contracts\Schema\ErrorInterface;`
+- Replace `Neomerx\JsonApi\Exceptions\ErrorCollection;` with `Neomerx\JsonApi\Schema\ErrorCollection;`
+
+#### Schema changes
+
+Resource type should be declared with method `getType(): string`.
+
+Signature has been changed for the following methods 
+- `getAttributes` has changed to `getAttributes($author): iterable`
+- `getRelationships` has changed to `getRelationships($author): iterable`
+
+Relationship constants has been renamed
+- relationship key `self::DATA` renamed to `self::RELATIONSHIP_DATA`
+- relationship key `self::SHOW_SELF` renamed to `self::RELATIONSHIP_LINKS_SELF`
+- relationship key `self::SHOW_RELATED` renamed to `self::RELATIONSHIP_LINKS_RELATED`
 
 ### To 2.0 from 1.x
 
