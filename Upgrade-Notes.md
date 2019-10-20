@@ -1,3 +1,31 @@
+### To 4.0 from 3.x
+
+Overall, versions 3 and 4 are nearly identical and the main changes were made in `SchemaInterface`. An extra parameter `ContextInterface` was added to `SchemaInterface::getAttributes` and `SchemaInterface::getRelationships`. Thus the following changes are needed for migration
+
+```php
+// add `use`
+use Neomerx\JsonApi\Contracts\Schema\ContextInterface;
+
+class YourSchema extends BaseSchema
+{
+    // ...
+
+    // add `ContextInterface $context`
+    public function getAttributes($author, ContextInterface $context): iterable
+    {
+    }
+
+    // add `ContextInterface $context`
+    public function getRelationships($resource, ContextInterface $context): iterable
+    {
+    }
+}
+```
+
+The context contains an extra information about `resource` such as its position in the data tree and encoder options such as filter field set and included paths. The context might be used for smarter loading resources from a database. Here is an example how a context might look in a debugger
+
+![How context look in a debugger](resources/context_interface.png) 
+
 ### To 3.0 from 2.x
 
 Overall, versions 2 and 3 are very similar, though some of the classes, interfaces, constants and methods were renamed. Here is a list of things that should help you to migrate. 
