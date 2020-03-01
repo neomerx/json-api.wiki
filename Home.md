@@ -113,6 +113,8 @@ Encode `options` and `depth` are parameters for [json_encode](http://php.net/man
 
 `$meta` is an optional parameter that could be used to specify JSON API [top-level meta section](http://jsonapi.org/format/#document-top-level). This parameter could be any type that [json_encode](http://php.net/manual/en/function.json-encode.php) can work with (e.g. string, array, etc).
 
+`Encoder::withIncludedPaths` is an optional call to define wich child-objects should be transmitted in the [included section](https://jsonapi.org/format/#fetching-includes). Please be aware of  that the output of the `BaseQueryParser::getIncludes` method is not compatible with the result of `Encoder::withIncludedPaths`. If you'd like to use the result of the `BaseQueryParser::getIncludes` method you may have a look at the corresponding test-case.
+
 #### encodeMeta method
 
 For [certain cases](http://jsonapi.org/format/#crud-updating-responses-200) a response with only meta information should be sent back to clients. This method provides such ability.
