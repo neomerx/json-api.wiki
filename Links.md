@@ -1,4 +1,4 @@
-According to [JSON API Links Specification](http://jsonapi.org/format/#document-links) link is an object that might be an URL string or an object with meta information. Examples of both are shown below
+According to [JSON API Links Specification](http://jsonapi.org/format/#document-links) link is an object that might be a URL string or an object with meta information. Examples of both are shown below
 
 ```json
 "links": {
@@ -14,7 +14,7 @@ According to [JSON API Links Specification](http://jsonapi.org/format/#document-
 
 Links could be added to various parts of JSON API Document e.g. top level, resources, relationships, included resources (many samples could be found in the [specification](http://jsonapi.org/format/)).
 
-Class `Link` supports both representations as an URL string and as an object. That's the `Link` constructor declaration
+Class `Link` supports both representations as a URL string and as an object. That's the `Link` constructor declaration
 
 ```php
 /**
@@ -26,7 +26,7 @@ Class `Link` supports both representations as an URL string and as an object. Th
 public function __construct(bool $isSubUrl, string $value, bool $hasMeta, $meta = null)
 ```
 
-Typically `$value` is specified as a part URL like `/authors` and will be automatically merged with other parts e.g. prefixes, paths to resources, resource identifies, etc. However you might want to avoid such behaviour and show URLs without any prefixing. In order to to that you need to set `$isSubUrl` to `false`.
+Typically `$value` is specified as a part URL like `/authors` and will be automatically merged with other parts e.g. prefixes, paths to resources, resource identifies, etc. However you might want to avoid such behaviour and show URLs without any prefixing. In order to do that you need to set `$isSubUrl` to `false`.
 
 As you can see `LinkInterface` has some predefined constants. Here is the full list
 - `SELF`
