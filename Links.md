@@ -18,7 +18,7 @@ Class `Link` supports both representations as a URL string and as an object. Tha
 
 ```php
 /**
- * @param bool   $isSubUrl If $value is a sub-url and encoder should add an URL prefix to it.
+ * @param bool   $isSubUrl If $value is a sub-url and encoder should add a URL prefix to it.
  * @param string $value    URL value.
  * @param bool   $hasMeta  If links has meta information.
  * @param mixed  $meta     Meta information.
