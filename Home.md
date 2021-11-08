@@ -75,7 +75,7 @@ Encode provides a few self-explanatory JSON API [methods](https://github.com/neo
 - `encodeData($data): string` [link](https://jsonapi.org/format/#document-resource-objects)
 - `encodeIdentifiers($data): string` [link](https://jsonapi.org/format/#document-resource-identifier-objects)
 - `encodeError(ErrorInterface $error): string` and `encodeErrors(iterable $errors): string` [link](https://jsonapi.org/format/#errors)
-- encodeMeta($meta): string [link](https://jsonapi.org/format/#document-meta)
+- `encodeMeta($meta): string` [link](https://jsonapi.org/format/#document-meta)
 
 Additionally, there are a few `EncoderInterface` methods that set encoding options and add top level links, meta, set prefix to URLs, and etc to resulting JSON API document.
 
