@@ -15,7 +15,7 @@ Application may use the following parameters in URL
 
 The package provides parser for includes, field sets and sorts in `BaseQueryParser` class. Parsing for pagination and filtering is not provided for the reason it is not defined by JSON API specification. However class `BaseQueryParser` is designed to be used as a base class for such parsers/validator and provides a few helpful methods for that.
 
-Please be aware of that the result of  the `BaseQueryParser::getIncludes` method could not be used as parameter fot he `Encoder::withIncludedPaths` method. The method is build to use along with a query builder to generate the needed data. To use both methods together follow this example:
+Please be aware of that the result of  the `BaseQueryParser::getIncludes` method could not be used as parameter for the `Encoder::withIncludedPaths` method. The method is build to use along with a query builder to generate the needed data. To use both methods together follow this example:
 ```php
 function iterableKeys(iterable $iterable): iterable {
     foreach ($iterable as $key => $value) {
